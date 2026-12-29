@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Habits v1.2</title>
+<title>Habits v1.3</title>
 <style>
 :root{--cell:#2a2a30;--bg:#0e0e10;--card:#1a1a1e;--tx:#f2f2f2;--mut:#9a9aa2;--ac:#deff0a;--acx:#111}
 body.light{--cell:#e2e2da;--bg:#f4f4f0;--card:#fff;--tx:#161616;--mut:#666;--ac:#7a8f00;--acx:#fff}
@@ -67,7 +67,7 @@ details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform
 <div id="toast"><span id="toastmsg"></span><button id="undo"></button></div>
 <div class="tabs"><button id="tab_today" class="pri"></button><button id="tab_set"></button></div>
 <script>
-const VERSION="v1.2";
+const VERSION="v1.3";
 const S={
 en:{title:"Habits",today:"Today",settings:"Settings",full:"Full",tiny:"Tiny",undo:"Undo",done:"Done",doneFull:"Done: full",doneTiny:"Done: tiny",
 week:"This week",of:"of",review:"Review",days:"days left",reviewToday:"Review today: keep, shrink or swap?",details:"Details",anchor:"Anchor",place:"Time and place",pair:"Pairing",reward:"Reward",obstacle:"If it gets hard",
@@ -294,7 +294,7 @@ function render(){
  }else{
   out=st.habits.map(h=>{const fo=st.fold&&st.fold[h.id],L=st.logs[h.id]||{},cur=L[td],n=wk.filter(d=>L[d]).length,dr=h.review?daysTo(h.review):null;
   const rv=dr===null?"":(dr<=0?t("reviewToday"):`${t("review")}: ${dr} ${t("days")}`);
-  const info=[["tiny","tiny"],["full","full"],["place","place"],["pair","pair"],["reward","reward"],["obstacle","obstacle"]].map(a=>[a[1],g(h[a[0]])]).filter(a=>a[1]&&!skipRe.test(a[1])).map(a=>`<div><span class="k">${({tiny:"🌱 ",full:"🔥 ",reward:"🎁 "})[a[0]]||""}${t(a[0])}</span> ${esc(a[1])}</div>`).join("");
+  const info=[["full","full"],["tiny","tiny"],["place","place"],["pair","pair"],["reward","reward"],["obstacle","obstacle"]].map(a=>[a[1],g(h[a[0]])]).filter(a=>a[1]&&!skipRe.test(a[1])).map(a=>`<div><span class="k">${({full:"🔥 ",tiny:"🌱 ",place:"📍 ",pair:"🎧 ",reward:"🎁 ",obstacle:"🧗 "})[a[0]]||""}${t(a[0])}</span> ${esc(a[1])}</div>`).join("");
   const dots=wk.map((d,i)=>`<span class="dot ${L[d]||""}${d===td?" tdy":""}">${dl[i]}</span>`).join("");
   const col=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i),hc=hcol(h);
   const mb=mbtn(h,cur);
