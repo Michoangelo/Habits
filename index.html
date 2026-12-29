@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Habits v1.1-draft</title>
+<title>Habits v1.1</title>
 <style>
 :root{--cell:#2a2a30;--bg:#0e0e10;--card:#1a1a1e;--tx:#f2f2f2;--mut:#9a9aa2;--ac:#deff0a;--acx:#111}
 body.light{--cell:#e2e2da;--bg:#f4f4f0;--card:#fff;--tx:#161616;--mut:#666;--ac:#7a8f00;--acx:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px 90px}
-h1{font-size:22px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 4px}.when{text-align:right;font-weight:700;line-height:1.2}#today{font-size:14px;color:var(--mut)}#clock{font-size:22px;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:15;background:var(--bg);margin:0 -16px 4px;padding:calc(env(safe-area-inset-top) + 14px) 16px 8px}.when{text-align:right;font-weight:700;line-height:1.2}#today{font-size:14px;color:var(--mut)}#clock{font-size:22px;font-variant-numeric:tabular-nums}
 .verline{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 0}.totop{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%;background:var(--ac)!important;color:var(--acx);font-size:20px;font-weight:700;display:none;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.4)}#toast{z-index:20}
 .tag{display:inline-block;background:var(--ac);color:var(--acx);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-bottom:6px}.hl{border:2px solid var(--ac)!important}.sub{color:var(--mut);font-size:13px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0}
@@ -19,7 +19,7 @@ button.pri{background:var(--hc,var(--ac));color:var(--acx);font-weight:700}
 button.done{outline:2px solid var(--ac)}
 details{margin-top:10px;color:var(--mut);font-size:14px}summary{cursor:pointer;min-height:32px}
 .bar{height:8px;border-radius:8px;background:#2a2a30;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
-.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+.tabs{z-index:12;position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
 #toast{position:fixed;left:16px;right:16px;bottom:80px;background:var(--ac);color:var(--acx);padding:12px 14px;border-radius:14px;display:none;justify-content:space-between;align-items:center}
 #toast button{flex:none;background:transparent;color:var(--acx);font-weight:700;padding:4px 8px;min-height:32px}
 .fill{color:var(--hct,var(--ac));font-weight:700}
@@ -50,17 +50,23 @@ details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform
 .arow{position:relative}.arow.drag{background:var(--bg);outline:2px solid var(--ac);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:3;will-change:transform}
 @media (prefers-reduced-motion:no-preference){.arow.shift{transition:transform .15s}}
 .area.ct{font-size:16px;font-weight:700}
+.swr{position:relative;overflow:hidden;border-radius:18px;margin:12px 0}.swr>.sw-fg{position:relative;z-index:1;touch-action:pan-y}.swr>.sw-fg>.card{margin:0}
+.arn-t{flex:1;min-width:0;padding:10px;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}.arow.swr{margin:12px 0 0;border-radius:12px}.arow>.sw-fg{display:flex;align-items:center;gap:8px;background:var(--card)}.arow.drag{overflow:visible}
+.sw-act{position:absolute;top:0;right:0;bottom:0;display:flex;visibility:hidden}.swr.on>.sw-act{visibility:visible}
+.sw-act button{flex:none;width:84px;min-height:0;border-radius:0;font-weight:700;padding:0}
+.sw-act .sw-e,.sw-act .are{background:#3a3a42!important;color:#f2f2f2}body.light .sw-act .sw-e,body.light .sw-act .are{background:#d6d6cc!important;color:#161616}
+.sw-act .sw-d,.sw-act .ard{background:#ff4d4d!important;color:#111}
+@media (prefers-reduced-motion:no-preference){.sw-fg.snap{transition:transform .2s}}
 .draft{background:var(--ac);color:var(--acx);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
 </style></head><body>
 <div class="top"><h1><span id="t_title"></span></h1><div class="when"><div id="today"></div><div id="clock"></div></div></div>
 <div id="view"></div>
-<div class="verline"><span id="t_title2"></span> <span class="draft" id="ver"></span></div>
 <button id="totop" class="totop" type="button">↑</button>
 <div id="toast"><span id="toastmsg"></span><button id="undo"></button></div>
 <div class="tabs"><button id="tab_today" class="pri"></button><button id="tab_set"></button></div>
 <script>
-const VERSION="v1.1-draft";
+const VERSION="v1.1";
 const S={
 en:{title:"Habits",today:"Today",settings:"Settings",full:"Full",tiny:"Tiny",undo:"Undo",done:"Done",doneFull:"Done: full",doneTiny:"Done: tiny",
 week:"This week",of:"of",review:"Review",days:"days left",reviewToday:"Review today: keep, shrink or swap?",details:"Details",anchor:"Anchor",place:"Time and place",pair:"Pairing",reward:"Reward",obstacle:"If it gets hard",
@@ -151,6 +157,25 @@ let editId=null;
 function cleanAreas(a){if(!Array.isArray(a))return cloneA();const r=a.filter(x=>x&&typeof x.id==="string"&&x.id&&x.name&&(typeof x.name==="string"||typeof x.name==="object"));if(!r.some(x=>x.id==="Other"))r.push(cloneA()[3]);return r}
 const an=id=>{const a=st.areas.find(x=>x.id===id);return a?g(a.name):(id==="Other"?t("other"):String(id||""))};
 function addArea(n){const id="a"+Date.now();st.areas.push({id,name:n});save();return id}
+const swr=(id,card)=>`<div class="swr" data-id="${esc(id)}"><div class="sw-act"><button type="button" class="sw-e" data-e="${esc(id)}">${t("edit")}</button><button type="button" class="sw-d" data-d="${esc(id)}">${t("del")}</button></div><div class="sw-fg">${card}</div></div>`;
+function delHabit(id,back){const i=st.habits.findIndex(q=>q.id===id);if(i<0||!confirm(t("confirmDel")))return;const hb=st.habits[i],lg=st.logs[id];st.habits.splice(i,1);delete st.logs[id];save();if(back)tab="today";render();toast(t("deleted"),()=>{st.habits.splice(i,0,hb);if(lg)st.logs[hb.id]=lg;save();render()})}
+let swOpen=null,swSwallow=false;
+function closeSw(w){if(!w)return;const f=w.querySelector(":scope>.sw-fg");f.classList.add("snap");f.style.transform="";w.classList.remove("open");setTimeout(()=>{if(!w.classList.contains("open"))w.classList.remove("on")},230)}
+function bindSwipe(root){root.querySelectorAll(".swr").forEach(w=>{
+ const f=w.querySelector(":scope>.sw-fg"),a=w.querySelector(":scope>.sw-act");let s=null;const W=()=>a.offsetWidth;
+ f.addEventListener("pointerdown",e=>{if(e.target.closest(".grip")||(e.pointerType==="mouse"&&e.button!==0))return;s={x:e.clientX,y:e.clientY,id:e.pointerId,off:w.classList.contains("open")?-W():0,lock:false,dx:0}});
+ f.addEventListener("pointermove",e=>{if(!s||e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+  if(!s.lock){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){s=null;return}
+   if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){s.lock=true;try{f.setPointerCapture(s.id)}catch(_){}
+    if(swOpen&&swOpen!==w){closeSw(swOpen);swOpen=null}w.classList.add("on");f.classList.remove("snap");const ae=document.activeElement;if(ae&&ae.tagName==="INPUT")ae.blur()}else return}
+  s.dx=dx;const m=W();f.style.transform="translateX("+Math.max(-m-30,Math.min(0,s.off+dx))+"px)";e.preventDefault()});
+ const up=ok=>{if(!s)return;const q=s;s=null;
+  if(q.lock){swSwallow=true;setTimeout(()=>{swSwallow=false},60);const m=W(),cur=q.off+q.dx;f.classList.add("snap");
+   if(ok&&cur<-m/2){f.style.transform="translateX("+(-m)+"px)";w.classList.add("open");swOpen=w}else{closeSw(w);if(swOpen===w)swOpen=null}}
+  else if(ok&&w.classList.contains("open")){swSwallow=true;setTimeout(()=>{swSwallow=false},60);closeSw(w);swOpen=null}};
+ f.addEventListener("pointerup",()=>up(true));f.addEventListener("pointercancel",()=>up(false))})}
+document.addEventListener("pointerdown",e=>{if(swOpen&&!swOpen.contains(e.target)){closeSw(swOpen);swOpen=null}},true);
+document.addEventListener("click",e=>{if(swSwallow){e.stopPropagation();e.preventDefault()}},true);
 function bindDrag(c){
  c.querySelectorAll(".grip").forEach(gp=>{
   let d=null;
@@ -204,23 +229,27 @@ function sentence(h){const f=s=>`<span class="fill">${esc(s)}</span>`,zh=st.lang
  if(g(h.then))o+=" "+t("thn")+f(g(h.then))+(zh?"。":".");return o}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function render(){
+ swOpen=null;
  const l=st.lang;document.documentElement.lang=l==="zh"?"zh-Hant":"en";document.body.classList.toggle("light",!!st.light);
- document.getElementById("t_title").textContent=t("title");document.getElementById("t_title2").textContent=t("title");document.getElementById("totop").setAttribute("aria-label",t("top"));document.getElementById("ver").textContent=VERSION;
+ document.getElementById("t_title").textContent=t("title");document.getElementById("totop").setAttribute("aria-label",t("top"));
  document.getElementById("today").textContent=today().toLocaleDateString(l==="zh"?"zh-HK":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  document.getElementById("tab_today").textContent=t("today");document.getElementById("tab_set").textContent=t("settings");
  document.getElementById("tab_today").className=tab!=="set"?"pri":"";document.getElementById("tab_set").className=tab==="set"?"pri":"";
  const v=document.getElementById("view");
  if(tab==="set"){v.innerHTML=`<div class="card"><div class="area ct">${t("lang")}</div><div class="row"><button id="en" class="${l==="en"?"pri":""}">English</button><button id="zh" class="${l==="zh"?"pri":""}">繁體中文</button></div>
  <div class="row"><button id="th">${t("theme")}: ${st.light?"ON":"OFF"}</button></div></div>
- <div class="card"><button class="sechd" id="af" aria-expanded="${!st.areasFold}"><span class="area ct">${t("areasT")} · ${st.areas.length}</span><span class="chv">${st.areasFold?"▸":"▾"}</span></button>${st.areasFold?"":`<div id="arl">${st.areas.map((a,i)=>`<div class="row arow" data-id="${esc(a.id)}" style="align-items:center"><button class="grip" data-id="${esc(a.id)}" aria-label="${esc(t("reorder"))}">☰</button><input class="arn" data-i="${i}" value="${esc(g(a.name))}" style="margin:0"><span class="sub" style="flex:none">${st.habits.filter(x=>x.area===a.id).length}</span>${a.id==="Other"?"":`<button class="ard" data-i="${i}" style="flex:none">${t("del")}</button>`}</div>`).join("")}</div>${newAreaRow()}`}</div>
+ <div class="card"><button class="sechd" id="af" aria-expanded="${!st.areasFold}"><span class="area ct">${t("areasT")} · ${st.areas.length}</span><span class="chv">${st.areasFold?"▸":"▾"}</span></button>${st.areasFold?"":`<div id="arl">${st.areas.map((a,i)=>`<div class="arow swr" data-id="${esc(a.id)}"><div class="sw-act"><button type="button" class="are" data-i="${i}">${t("edit")}</button>${a.id==="Other"?"":`<button type="button" class="ard" data-i="${i}">${t("del")}</button>`}</div><div class="sw-fg"><button class="grip" data-id="${esc(a.id)}" aria-label="${esc(t("reorder"))}">☰</button><span class="arn-t" data-i="${i}">${esc(g(a.name))}</span><span class="sub" style="flex:none;padding-right:4px">${st.habits.filter(x=>x.area===a.id).length}</span></div></div>`).join("")}</div>${newAreaRow()}`}</div>
  <div class="card"><div class="area ct">${t("dayEnd")}</div><select id="de">${[0,1,2,3,4,5,6].map(x=>`<option value="${x}" ${(st.dayEnd||0)===x?"selected":""}>${l==="zh"?(x===0?"午夜 12:00":"凌晨 "+x+":00"):(x===0?"12:00 am (midnight)":x+":00 am")}</option>`).join("")}</select><div class="sub">${t("dayEndHint")}</div></div>
- <div class="card"><div class="row"><button id="ex">${t("export")}</button><button id="im">${t("import")}</button></div><input type="file" id="fi" accept=".json" hidden><div class="sub" style="margin-top:10px">${t("warn")}</div></div>`;
+ <div class="card"><div class="row"><button id="ex">${t("export")}</button><button id="im">${t("import")}</button></div><input type="file" id="fi" accept=".json" hidden><div class="sub" style="margin-top:10px">${t("warn")}</div></div>
+ <div class="verline">${t("title")} <span class="draft">${VERSION}</span></div>`;
   document.getElementById("en").onclick=()=>{st.lang="en";save();render()};document.getElementById("zh").onclick=()=>{st.lang="zh";save();render()};
-  document.querySelectorAll(".arn").forEach(e=>e.onchange=()=>{const a=st.areas[+e.dataset.i],n=e.value.trim();if(n){if(typeof a.name==="object")a.name[st.lang]=n;else a.name=n;save()}render()});
   document.querySelectorAll(".ard").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,a=st.areas[i],mv=st.habits.filter(x=>x.area===a.id).map(x=>x.id);st.areas.splice(i,1);st.habits.forEach(x=>{if(x.area===a.id)x.area="Other"});save();render();toast(t("areaDeleted"),()=>{st.areas.splice(i,0,a);st.habits.forEach(x=>{if(mv.includes(x.id))x.area=a.id});save();render()})});
   const nb=document.getElementById("nab");if(nb)nb.onclick=()=>{const n=document.getElementById("na").value.trim();if(!n)return;addArea(n);render()};
   document.getElementById("af").onclick=()=>{st.areasFold=!st.areasFold;save();render()};
-  const arl=document.getElementById("arl");if(arl)bindDrag(arl);
+  const arl=document.getElementById("arl");if(arl){bindDrag(arl);bindSwipe(arl)}
+  document.querySelectorAll(".are").forEach(b=>b.onclick=()=>{const r=b.closest(".arow"),ix=+b.dataset.i;closeSw(r);swOpen=null;setTimeout(()=>{const sp=r.querySelector(".arn-t");if(!sp)return;const i=document.createElement("input");i.className="arn";i.value=g(st.areas[ix].name);i.style.margin="0";sp.replaceWith(i);i.focus();i.select();let dn=false;
+   const fin=ok=>{if(dn)return;dn=true;const n=i.value.trim(),a=st.areas[ix];if(ok&&n&&n!==g(a.name)){if(typeof a.name==="object")a.name[st.lang]=n;else a.name=n;save()}render()};
+   i.onblur=()=>fin(true);i.onkeydown=e=>{if(e.key==="Enter")i.blur();else if(e.key==="Escape")fin(false)}},230)});
   document.getElementById("de").onchange=e=>{st.dayEnd=parseInt(e.target.value)||0;save();render()};
   document.getElementById("th").onclick=()=>{st.light=!st.light;save();render()};
   document.getElementById("ex").onclick=()=>{const b=new Blob([JSON.stringify(st)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="habits-backup-"+iso(today())+".json";a.click()};
@@ -245,9 +274,7 @@ function render(){
    ["name","when","act","then","id_","full","tiny","place","pair","reward","obstacle"].forEach(k=>{const old=x[k];o[k]=(old&&typeof old==="object"&&old[st.lang]===undefined?old:(old&&typeof old==="object"?Object.assign({},old,{[st.lang]:val(k)}):val(k)))});
    if(editId)st.habits=st.habits.map(q=>q.id===editId?o:q);else st.habits.push(o);
    save();tab="today";render();toast(t("saved"),()=>{})};
-  const fd=document.getElementById("fd");if(fd)fd.onclick=()=>{if(!confirm(t("confirmDel")))return;const i=st.habits.findIndex(q=>q.id===editId),hb=st.habits[i],lg=st.logs[editId];
-   st.habits.splice(i,1);delete st.logs[editId];save();tab="today";render();
-   toast(t("deleted"),()=>{st.habits.splice(i,0,hb);if(lg)st.logs[hb.id]=lg;save();render()})};
+  const fd=document.getElementById("fd");if(fd)fd.onclick=()=>delHabit(editId,true);
   return}
  const td=iso(today()),wk=weekDays(),zh=l==="zh";
  const seg=`<div class="seg"><button id="vl" class="${st.view!=="heat"?"pri":""}">${t("viewList")}</button><button id="vh" class="${st.view==="heat"?"pri":""}">${t("viewHeat")}</button></div>`;
@@ -260,8 +287,8 @@ function render(){
   out=st.habits.map(h=>{const L=st.logs[h.id]||{};let cells="",tot=0;
    for(let i=0;i<W*7;i++){const d=new Date(st0);d.setDate(st0.getDate()+i);const k=iso(d),fut=k>td,v=L[k];if(v)tot++;
     cells+=`<i class="cell ${fut?"fut":(v||"")}${k===td?" tdy":""}" title="${k}"></i>`}
-   return `<div class="card hc" style="--hd:${hcol(h)};--hcl:${lightOf(hcol(h))}"><div class="hd"><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div></div><div class="sub" style="text-align:right">${t("streak")}: ${streak(L)}<br>${t("total")}: ${tot}</div></div>
-   <div class="heat">${cells}</div><div class="foot"><div class="legend"><span><i class="cell"></i> –</span><span><i class="cell tiny"></i> ${t("tiny")}</span><span><i class="cell full"></i> ${t("full")}</span><span class="sub">${t("last").replace("{n}",W)}</span></div>${mbtn(h,L[td])}</div></div>`}).join("");
+   return swr(h.id,`<div class="card hc" style="--hd:${hcol(h)};--hcl:${lightOf(hcol(h))}"><div class="hd"><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div></div><div class="sub" style="text-align:right">${t("streak")}: ${streak(L)}<br>${t("total")}: ${tot}</div></div>
+   <div class="heat">${cells}</div><div class="foot"><div class="legend"><span><i class="cell"></i> –</span><span><i class="cell tiny"></i> ${t("tiny")}</span><span><i class="cell full"></i> ${t("full")}</span><span class="sub">${t("last").replace("{n}",W)}</span></div>${mbtn(h,L[td])}</div></div>`)}).join("");
  }else{
   out=st.habits.map(h=>{const fo=st.fold&&st.fold[h.id],L=st.logs[h.id]||{},cur=L[td],n=wk.filter(d=>L[d]).length,dr=h.review?daysTo(h.review):null;
   const rv=dr===null?"":(dr<=0?t("reviewToday"):`${t("review")}: ${dr} ${t("days")}`);
@@ -270,18 +297,19 @@ function render(){
   const col=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i),hc=hcol(h);
   const mb=mbtn(h,cur);
   const st2=`<div class="stats"><div class="dots">${dots}</div><div class="sub">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>`;
-  if(col)return `<div class="card hc cp" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><button class="chev" data-t="${h.id}" aria-expanded="false" aria-label="${t("expand")}">▸</button><div class="t" data-t="${h.id}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div><div class="cr"><div><div class="dots">${dots}</div><div class="sub" style="margin-top:4px">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>${mb}</div></div>`;
-  return `<div class="card hc" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><button class="chev" data-t="${h.id}" aria-expanded="true" aria-label="${t("collapse")}">▾</button><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div><button class="ghost" data-e="${h.id}">${t("edit")}</button></div>
+  if(col)return swr(h.id,`<div class="card hc cp" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><button class="chev" data-t="${h.id}" aria-expanded="false" aria-label="${t("expand")}">▸</button><div class="t" data-t="${h.id}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div><div class="cr"><div><div class="dots">${dots}</div><div class="sub" style="margin-top:4px">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>${mb}</div></div>`);
+  return swr(h.id,`<div class="card hc" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><button class="chev" data-t="${h.id}" aria-expanded="true" aria-label="${t("collapse")}">▾</button><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div>
   <div class="main">${sentence(h)}</div>
   ${info?`<div class="info">${info}</div>`:""}
   ${st2}
-  <div class="foot"><span class="sub">${rv}</span>${mb}</div></div>`}).join("");
+  <div class="foot"><span class="sub">${rv}</span>${mb}</div></div>`)}).join("");
  }
  v.innerHTML=seg+out+`<div class="row"><button id="addh" class="pri">+ ${t("add")}</button></div>`;
  document.getElementById("vl").onclick=()=>{st.view="list";save();render()};document.getElementById("vh").onclick=()=>{st.view="heat";save();render()};
  v.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st.fold=st.fold&&typeof st.fold==="object"?st.fold:{};const id=b.dataset.t,fo=st.fold[id],c=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i);st.fold[id]=!c;save();render()});
  v.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>mark(b.dataset.i,b.dataset.v));
  v.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>{editId=b.dataset.e;tab="form";render()});
+ bindSwipe(v);v.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>delHabit(b.dataset.d,false));
  document.getElementById("addh").onclick=startWiz}
 document.getElementById("tab_today").onclick=()=>{tab="today";render()};
 document.getElementById("tab_set").onclick=()=>{tab="set";render()};
