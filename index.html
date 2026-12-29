@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Habits v1.1</title>
+<title>Habits v1.2</title>
 <style>
 :root{--cell:#2a2a30;--bg:#0e0e10;--card:#1a1a1e;--tx:#f2f2f2;--mut:#9a9aa2;--ac:#deff0a;--acx:#111}
 body.light{--cell:#e2e2da;--bg:#f4f4f0;--card:#fff;--tx:#161616;--mut:#666;--ac:#7a8f00;--acx:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
 h1{font-size:22px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:15;background:var(--bg);margin:0 -16px 4px;padding:calc(env(safe-area-inset-top) + 14px) 16px 8px}.when{text-align:right;font-weight:700;line-height:1.2}#today{font-size:14px;color:var(--mut)}#clock{font-size:22px;font-variant-numeric:tabular-nums}
-.verline{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 0}.totop{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%;background:var(--ac)!important;color:var(--acx);font-size:20px;font-weight:700;display:none;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.4)}#toast{z-index:20}
+.verline{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 0}.totop{position:fixed;right:16px;bottom:calc(var(--tabh,64px) + 12px);width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%;background:var(--ac)!important;color:var(--acx);font-size:20px;font-weight:700;display:none;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.4)}#toast{z-index:20}
 .tag{display:inline-block;background:var(--ac);color:var(--acx);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-bottom:6px}.hl{border:2px solid var(--ac)!important}.sub{color:var(--mut);font-size:13px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0}
 .area{color:var(--hct,var(--ac));font-size:12px;letter-spacing:.06em;text-transform:uppercase}
@@ -20,8 +20,9 @@ button.done{outline:2px solid var(--ac)}
 details{margin-top:10px;color:var(--mut);font-size:14px}summary{cursor:pointer;min-height:32px}
 .bar{height:8px;border-radius:8px;background:#2a2a30;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
 .tabs{z-index:12;position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
-#toast{position:fixed;left:16px;right:16px;bottom:80px;background:var(--ac);color:var(--acx);padding:12px 14px;border-radius:14px;display:none;justify-content:space-between;align-items:center}
-#toast button{flex:none;background:transparent;color:var(--acx);font-weight:700;padding:4px 8px;min-height:32px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--tabh,64px) + 12px);background:#26262c;color:#f2f2f2;border:1px solid #3a3a42;border-left:4px solid var(--ac);padding:6px 6px 6px 14px;min-height:48px;border-radius:14px;display:none;justify-content:space-between;align-items:center;gap:8px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:no-preference){#toast.in{animation:tin .2s ease-out}@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+#toast button{flex:none;background:transparent!important;color:var(--ac);font-weight:700;padding:4px 12px;min-height:40px}body.light #toast{background:#1c1c1e}
 .fill{color:var(--hct,var(--ac));font-weight:700}
 .main{margin:10px 0 0;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--hc,var(--ac)) 10%,transparent);border-left:3px solid var(--hct,var(--ac));font-size:15px}
 input,textarea,select{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid #3a3a42;border-radius:10px;padding:10px;margin:4px 0 10px}
@@ -43,7 +44,7 @@ details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform
 .foot{gap:8px;flex-wrap:wrap}
 .hc{--hc:var(--hd);--hct:var(--hc);border-left:4px solid var(--hc)}body.light .hc{--hc:var(--hcl)}
 .chev{flex:none;width:36px;min-height:40px;padding:0;background:transparent!important;color:var(--hct,var(--ac));font-size:18px}
-.mini{gap:14px}.cr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.cp .dot{width:22px;height:22px}.hd{gap:6px}.cp .hd{align-items:center}.cp .t{cursor:pointer}
+.mini{gap:14px}.cr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.cp .dot{width:22px;height:22px}.hd{gap:6px}.cp .hd{align-items:center}.hc .t[data-t]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.swb{background:var(--sw);flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid transparent}body.light button.pri{background:var(--hc,var(--ac));color:var(--acx)}body.light .swb{background:var(--swl)}.swb.on{border-color:var(--tx)}
 .sechd{flex:none;width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent!important;padding:0;min-height:40px;color:var(--tx);text-align:left}.chv{color:var(--ac);font-size:18px}
 .grip{flex:none;width:40px;min-height:44px;padding:0;background:transparent!important;color:var(--mut);font-size:20px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -66,7 +67,7 @@ details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform
 <div id="toast"><span id="toastmsg"></span><button id="undo"></button></div>
 <div class="tabs"><button id="tab_today" class="pri"></button><button id="tab_set"></button></div>
 <script>
-const VERSION="v1.1";
+const VERSION="v1.2";
 const S={
 en:{title:"Habits",today:"Today",settings:"Settings",full:"Full",tiny:"Tiny",undo:"Undo",done:"Done",doneFull:"Done: full",doneTiny:"Done: tiny",
 week:"This week",of:"of",review:"Review",days:"days left",reviewToday:"Review today: keep, shrink or swap?",details:"Details",anchor:"Anchor",place:"Time and place",pair:"Pairing",reward:"Reward",obstacle:"If it gets hard",
@@ -146,7 +147,7 @@ function renderWiz(v){const l=st.lang,s=STEPS[wz.i],d=wz.d,n=STEPS.length-1;let 
  document.getElementById("wb").onclick=()=>{wzRead();if(wz.i===0){if(Object.keys(wz.d).length>3&&!confirm(t("leave")))return;wz=null;tab="today";render()}else{wz.i--;render()}};
  const ws=document.getElementById("ws");if(ws)ws.onclick=()=>{const e=document.getElementById("wi");if(e)wz.d[s.k]="";wz.i++;render()};
  document.getElementById("wn").onclick=()=>{if(s.ty==="end"){const o=wzObj();st.habits.push(o);save();wz=null;tab="today";render();toast(t("saved"),()=>{st.habits=st.habits.filter(x=>x.id!==o.id);save();render()});return}
-  wzRead();if(s.req&&!String(wz.d[s.k]||"").trim()){toast(t("req2"),()=>{});return}wz.i++;render()}}
+  wzRead();if(s.req&&!String(wz.d[s.k]||"").trim()){toast(t("req2"),null);return}wz.i++;render()}}
 const KEY="habits_v1";
 function today(){const d=new Date();d.setHours(d.getHours()-((typeof st!=="undefined"&&st.dayEnd)||0));return d}
 const DEFAREAS=[{id:"Body",name:{en:"Body",zh:"身體"}},{id:"Mind",name:{en:"Mind",zh:"心智"}},{id:"Career",name:{en:"Career",zh:"事業"}},{id:"Other",name:{en:"Other",zh:"其他"}}];
@@ -218,7 +219,7 @@ const iso=d=>{const z=new Date(d);return z.getFullYear()+"-"+String(z.getMonth()
 function weekDays(){const n=today(),dow=(n.getDay()+6)%7,a=[];for(let i=0;i<7;i++){const d=new Date(n);d.setDate(n.getDate()-dow+i);a.push(iso(d))}return a}
 function daysTo(s){const a=new Date(iso(today())+"T00:00:00"),b=new Date(s+"T00:00:00");return Math.round((b-a)/864e5)}
 let tab="today",tm,last;
-function toast(msg,fn){document.getElementById("toastmsg").textContent=msg;const u=document.getElementById("undo");u.textContent=t("undo");u.onclick=()=>{fn();hide()};const e=document.getElementById("toast");e.style.display="flex";clearTimeout(tm);tm=setTimeout(hide,5000)}
+function toast(msg,fn){document.getElementById("toastmsg").textContent=msg;const u=document.getElementById("undo");u.textContent=t("undo");u.style.display=fn?"":"none";u.onclick=()=>{if(fn)fn();hide()};const e=document.getElementById("toast");e.style.display="flex";e.classList.remove("in");void e.offsetWidth;e.classList.add("in");clearTimeout(tm);tm=setTimeout(hide,fn?5000:2500)}
 function hide(){document.getElementById("toast").style.display="none"}
 function mark(id,v){const day=iso(today());const L=st.logs[id]=st.logs[id]||{};const prev=L[day];
  if(prev===v){delete L[day];save();render();toast(t("removed"),()=>{L[day]=prev;save();render()})}
@@ -229,7 +230,7 @@ function sentence(h){const f=s=>`<span class="fill">${esc(s)}</span>`,zh=st.lang
  if(g(h.then))o+=" "+t("thn")+f(g(h.then))+(zh?"。":".");return o}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function render(){
- swOpen=null;
+ swOpen=null;document.documentElement.style.setProperty("--tabh",document.querySelector(".tabs").offsetHeight+"px");
  const l=st.lang;document.documentElement.lang=l==="zh"?"zh-Hant":"en";document.body.classList.toggle("light",!!st.light);
  document.getElementById("t_title").textContent=t("title");document.getElementById("totop").setAttribute("aria-label",t("top"));
  document.getElementById("today").textContent=today().toLocaleDateString(l==="zh"?"zh-HK":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
@@ -238,11 +239,12 @@ function render(){
  const v=document.getElementById("view");
  if(tab==="set"){v.innerHTML=`<div class="card"><div class="area ct">${t("lang")}</div><div class="row"><button id="en" class="${l==="en"?"pri":""}">English</button><button id="zh" class="${l==="zh"?"pri":""}">繁體中文</button></div>
  <div class="row"><button id="th">${t("theme")}: ${st.light?"ON":"OFF"}</button></div></div>
+ <div class="card"><button id="addh" class="pri" style="width:100%">+ ${t("add")}</button></div>
  <div class="card"><button class="sechd" id="af" aria-expanded="${!st.areasFold}"><span class="area ct">${t("areasT")} · ${st.areas.length}</span><span class="chv">${st.areasFold?"▸":"▾"}</span></button>${st.areasFold?"":`<div id="arl">${st.areas.map((a,i)=>`<div class="arow swr" data-id="${esc(a.id)}"><div class="sw-act"><button type="button" class="are" data-i="${i}">${t("edit")}</button>${a.id==="Other"?"":`<button type="button" class="ard" data-i="${i}">${t("del")}</button>`}</div><div class="sw-fg"><button class="grip" data-id="${esc(a.id)}" aria-label="${esc(t("reorder"))}">☰</button><span class="arn-t" data-i="${i}">${esc(g(a.name))}</span><span class="sub" style="flex:none;padding-right:4px">${st.habits.filter(x=>x.area===a.id).length}</span></div></div>`).join("")}</div>${newAreaRow()}`}</div>
  <div class="card"><div class="area ct">${t("dayEnd")}</div><select id="de">${[0,1,2,3,4,5,6].map(x=>`<option value="${x}" ${(st.dayEnd||0)===x?"selected":""}>${l==="zh"?(x===0?"午夜 12:00":"凌晨 "+x+":00"):(x===0?"12:00 am (midnight)":x+":00 am")}</option>`).join("")}</select><div class="sub">${t("dayEndHint")}</div></div>
  <div class="card"><div class="row"><button id="ex">${t("export")}</button><button id="im">${t("import")}</button></div><input type="file" id="fi" accept=".json" hidden><div class="sub" style="margin-top:10px">${t("warn")}</div></div>
  <div class="verline">${t("title")} <span class="draft">${VERSION}</span></div>`;
-  document.getElementById("en").onclick=()=>{st.lang="en";save();render()};document.getElementById("zh").onclick=()=>{st.lang="zh";save();render()};
+  document.getElementById("addh").onclick=startWiz;document.getElementById("en").onclick=()=>{st.lang="en";save();render()};document.getElementById("zh").onclick=()=>{st.lang="zh";save();render()};
   document.querySelectorAll(".ard").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,a=st.areas[i],mv=st.habits.filter(x=>x.area===a.id).map(x=>x.id);st.areas.splice(i,1);st.habits.forEach(x=>{if(x.area===a.id)x.area="Other"});save();render();toast(t("areaDeleted"),()=>{st.areas.splice(i,0,a);st.habits.forEach(x=>{if(mv.includes(x.id))x.area=a.id});save();render()})});
   const nb=document.getElementById("nab");if(nb)nb.onclick=()=>{const n=document.getElementById("na").value.trim();if(!n)return;addArea(n);render()};
   document.getElementById("af").onclick=()=>{st.areasFold=!st.areasFold;save();render()};
@@ -254,7 +256,7 @@ function render(){
   document.getElementById("th").onclick=()=>{st.light=!st.light;save();render()};
   document.getElementById("ex").onclick=()=>{const b=new Blob([JSON.stringify(st)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="habits-backup-"+iso(today())+".json";a.click()};
   document.getElementById("im").onclick=()=>document.getElementById("fi").click();
-  document.getElementById("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.logs!=="object")throw 0;st={lang:d.lang==="zh"?"zh":"en",light:!!d.light,areas:cleanAreas(d.areas),areasFold:!!d.areasFold,view:d.view==="heat"?"heat":"list",dayEnd:Math.max(0,Math.min(6,parseInt(d.dayEnd)||0)),fold:d.fold&&typeof d.fold==="object"?d.fold:{},logs:d.logs,habits:Array.isArray(d.habits)?d.habits:JSON.parse(JSON.stringify(H))};save();render();toast(t("imported"),()=>{})}catch(x){toast(t("badfile"),()=>{})}};r.readAsText(f)};
+  document.getElementById("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.logs!=="object")throw 0;st={lang:d.lang==="zh"?"zh":"en",light:!!d.light,areas:cleanAreas(d.areas),areasFold:!!d.areasFold,view:d.view==="heat"?"heat":"list",dayEnd:Math.max(0,Math.min(6,parseInt(d.dayEnd)||0)),fold:d.fold&&typeof d.fold==="object"?d.fold:{},logs:d.logs,habits:Array.isArray(d.habits)?d.habits:JSON.parse(JSON.stringify(H))};save();render();toast(t("imported"),null)}catch(x){toast(t("badfile"),null)}};r.readAsText(f)};
   return}
  if(tab==="wiz"&&wz){renderWiz(v);return}
  if(tab==="form"){const x=st.habits.find(q=>q.id===editId)||{area:"Other",target:3};let fc=hcol(x);
@@ -269,11 +271,11 @@ function render(){
   bindNewArea("f_area");document.querySelectorAll(".swb").forEach(b=>b.onclick=()=>{fc=b.dataset.c;document.querySelectorAll(".swb").forEach(z=>z.classList.toggle("on",z===b))});
   document.getElementById("fc").onclick=()=>{tab="today";render()};
   document.getElementById("fs").onclick=()=>{const val=k=>document.getElementById("f_"+k).value.trim();
-   if(!val("name")||!val("when")||!val("act")){toast(t("req"),()=>{});return}
+   if(!val("name")||!val("when")||!val("act")){toast(t("req"),null);return}
    const o={id:editId||("h"+Date.now()),area:val("area"),target:Math.max(1,Math.min(7,parseInt(val("target"))||3)),review:val("review"),color:fc};
    ["name","when","act","then","id_","full","tiny","place","pair","reward","obstacle"].forEach(k=>{const old=x[k];o[k]=(old&&typeof old==="object"&&old[st.lang]===undefined?old:(old&&typeof old==="object"?Object.assign({},old,{[st.lang]:val(k)}):val(k)))});
    if(editId)st.habits=st.habits.map(q=>q.id===editId?o:q);else st.habits.push(o);
-   save();tab="today";render();toast(t("saved"),()=>{})};
+   save();tab="today";render();toast(t("saved"),null)};
   const fd=document.getElementById("fd");if(fd)fd.onclick=()=>delHabit(editId,true);
   return}
  const td=iso(today()),wk=weekDays(),zh=l==="zh";
@@ -292,25 +294,25 @@ function render(){
  }else{
   out=st.habits.map(h=>{const fo=st.fold&&st.fold[h.id],L=st.logs[h.id]||{},cur=L[td],n=wk.filter(d=>L[d]).length,dr=h.review?daysTo(h.review):null;
   const rv=dr===null?"":(dr<=0?t("reviewToday"):`${t("review")}: ${dr} ${t("days")}`);
-  const info=[["tiny","tiny"],["full","full"],["place","place"],["pair","pair"],["reward","reward"],["obstacle","obstacle"]].map(a=>[a[1],g(h[a[0]])]).filter(a=>a[1]&&!skipRe.test(a[1])).map(a=>`<div><span class="k">${t(a[0])}</span> ${esc(a[1])}</div>`).join("");
+  const info=[["tiny","tiny"],["full","full"],["place","place"],["pair","pair"],["reward","reward"],["obstacle","obstacle"]].map(a=>[a[1],g(h[a[0]])]).filter(a=>a[1]&&!skipRe.test(a[1])).map(a=>`<div><span class="k">${({tiny:"🌱 ",full:"🔥 ",reward:"🎁 "})[a[0]]||""}${t(a[0])}</span> ${esc(a[1])}</div>`).join("");
   const dots=wk.map((d,i)=>`<span class="dot ${L[d]||""}${d===td?" tdy":""}">${dl[i]}</span>`).join("");
   const col=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i),hc=hcol(h);
   const mb=mbtn(h,cur);
   const st2=`<div class="stats"><div class="dots">${dots}</div><div class="sub">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>`;
-  if(col)return swr(h.id,`<div class="card hc cp" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><button class="chev" data-t="${h.id}" aria-expanded="false" aria-label="${t("expand")}">▸</button><div class="t" data-t="${h.id}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div><div class="cr"><div><div class="dots">${dots}</div><div class="sub" style="margin-top:4px">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>${mb}</div></div>`);
-  return swr(h.id,`<div class="card hc" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><button class="chev" data-t="${h.id}" aria-expanded="true" aria-label="${t("collapse")}">▾</button><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div>
+  if(col)return swr(h.id,`<div class="card hc cp" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><div class="t" data-t="${h.id}" role="button" tabindex="0" aria-expanded="false" aria-label="${t("expand")}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div><div class="cr"><div><div class="dots">${dots}</div><div class="sub" style="margin-top:4px">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>${mb}</div></div>`);
+  return swr(h.id,`<div class="card hc" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><div class="t" data-t="${h.id}" role="button" tabindex="0" aria-expanded="true" aria-label="${t("collapse")}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div>
   <div class="main">${sentence(h)}</div>
   ${info?`<div class="info">${info}</div>`:""}
   ${st2}
   <div class="foot"><span class="sub">${rv}</span>${mb}</div></div>`)}).join("");
  }
- v.innerHTML=seg+out+`<div class="row"><button id="addh" class="pri">+ ${t("add")}</button></div>`;
+ v.innerHTML=seg+out+``;
  document.getElementById("vl").onclick=()=>{st.view="list";save();render()};document.getElementById("vh").onclick=()=>{st.view="heat";save();render()};
+ v.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();b.click()}}));
  v.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st.fold=st.fold&&typeof st.fold==="object"?st.fold:{};const id=b.dataset.t,fo=st.fold[id],c=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i);st.fold[id]=!c;save();render()});
  v.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>mark(b.dataset.i,b.dataset.v));
  v.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>{editId=b.dataset.e;tab="form";render()});
- bindSwipe(v);v.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>delHabit(b.dataset.d,false));
- document.getElementById("addh").onclick=startWiz}
+ bindSwipe(v);v.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>delHabit(b.dataset.d,false));}
 document.getElementById("tab_today").onclick=()=>{tab="today";render()};
 document.getElementById("tab_set").onclick=()=>{tab="set";render()};
 let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(st.view==="heat"&&tab==="today")render()},200)});
