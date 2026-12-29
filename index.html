@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Habits v1</title>
+<title>Habits v1.1-draft</title>
 <style>
 :root{--cell:#2a2a30;--bg:#0e0e10;--card:#1a1a1e;--tx:#f2f2f2;--mut:#9a9aa2;--ac:#deff0a;--acx:#111}
 body.light{--cell:#e2e2da;--bg:#f4f4f0;--card:#fff;--tx:#161616;--mut:#666;--ac:#7a8f00;--acx:#fff}
@@ -47,7 +47,8 @@ details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.swb{background:var(--sw);flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid transparent}body.light button.pri{background:var(--hc,var(--ac));color:var(--acx)}body.light .swb{background:var(--swl)}.swb.on{border-color:var(--tx)}
 .sechd{flex:none;width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent!important;padding:0;min-height:40px;color:var(--tx);text-align:left}.chv{color:var(--ac);font-size:18px}
 .grip{flex:none;width:40px;min-height:44px;padding:0;background:transparent!important;color:var(--mut);font-size:20px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.arow.drag{background:var(--bg);outline:2px solid var(--ac);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.arow{position:relative}.arow.drag{background:var(--bg);outline:2px solid var(--ac);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:3;will-change:transform}
+@media (prefers-reduced-motion:no-preference){.arow.shift{transition:transform .15s}}
 .area.ct{font-size:16px;font-weight:700}
 .draft{background:var(--ac);color:var(--acx);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
@@ -59,7 +60,7 @@ details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform
 <div id="toast"><span id="toastmsg"></span><button id="undo"></button></div>
 <div class="tabs"><button id="tab_today" class="pri"></button><button id="tab_set"></button></div>
 <script>
-const VERSION="v1";
+const VERSION="v1.1-draft";
 const S={
 en:{title:"Habits",today:"Today",settings:"Settings",full:"Full",tiny:"Tiny",undo:"Undo",done:"Done",doneFull:"Done: full",doneTiny:"Done: tiny",
 week:"This week",of:"of",review:"Review",days:"days left",reviewToday:"Review today: keep, shrink or swap?",details:"Details",anchor:"Anchor",place:"Time and place",pair:"Pairing",reward:"Reward",obstacle:"If it gets hard",
@@ -152,18 +153,29 @@ const an=id=>{const a=st.areas.find(x=>x.id===id);return a?g(a.name):(id==="Othe
 function addArea(n){const id="a"+Date.now();st.areas.push({id,name:n});save();return id}
 function bindDrag(c){
  c.querySelectorAll(".grip").forEach(gp=>{
-  let tm=null,row=null,on=false,sx=0,sy=0;
-  const start=()=>{on=true;row=gp.closest(".arow");row.classList.add("drag");if(navigator.vibrate)navigator.vibrate(10)};
-  gp.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=e.clientX;sy=e.clientY;gp.setPointerCapture(e.pointerId);tm=setTimeout(start,e.pointerType==="mouse"?0:200);e.preventDefault()});
-  gp.addEventListener("pointermove",e=>{
-   if(!on){if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(tm);tm=null}return}
-   const y=e.clientY;if(y<60)window.scrollBy(0,-12);else if(y>innerHeight-120)window.scrollBy(0,12);
-   const rows=[...c.querySelectorAll(".arow")].filter(r=>r!==row);let before=null;
-   for(const r of rows){const b=r.getBoundingClientRect();if(y<b.top+b.height/2){before=r;break}}
-   if(before){if(row.nextSibling!==before)c.insertBefore(row,before)}else if(c.lastElementChild!==row)c.appendChild(row)});
-  const end=ok=>{clearTimeout(tm);tm=null;if(!on)return;on=false;row.classList.remove("drag");
-   if(ok){const ids=[...c.querySelectorAll(".arow")].map(r=>r.dataset.id);st.areas=ids.map(id=>st.areas.find(a=>a.id===id));save()}render()};
+  let d=null;
+  const layout=(order)=>{let y=d.tops[0];order.forEach(i=>{d.tgt[i]=y;y+=d.hs[i]+d.gap})};
+  const frame=()=>{if(!d)return;d.raf=requestAnimationFrame(frame);
+   const cy=d.cy;if(cy<90)window.scrollBy(0,-10);else if(cy>innerHeight-150)window.scrollBy(0,10);
+   const dy=(cy-d.sy)+(window.scrollY-d.ss);d.row.style.transform="translateY("+dy+"px)";
+   const mid=d.tops[d.i]+d.hs[d.i]/2+dy;
+   const others=d.rows.map((_,k)=>k).filter(k=>k!==d.i);let pos=0;
+   for(const k of others){if(d.tops[k]+d.hs[k]/2<mid)pos++}
+   const order=others.slice();order.splice(pos,0,d.i);d.order=order;layout(order);
+   d.rows.forEach((r,k)=>{if(k!==d.i)r.style.transform="translateY("+(d.tgt[k]-d.tops[k])+"px)"})};
+  const end=ok=>{if(!d)return;const x=d;d=null;cancelAnimationFrame(x.raf);
+   try{gp.releasePointerCapture(x.pid)}catch(e){}
+   x.rows.forEach(r=>{r.style.transform="";r.style.transition="";r.classList.remove("drag","shift")});
+   if(ok){const ids=x.order.map(k=>x.rows[k].dataset.id);st.areas=ids.map(id=>st.areas.find(a=>a.id===id));save()}render()};
+  gp.addEventListener("pointerdown",e=>{if(d||(e.pointerType==="mouse"&&e.button!==0))return;e.preventDefault();
+   const rows=[...c.querySelectorAll(".arow")],i=rows.indexOf(gp.closest(".arow")),sc=window.scrollY;
+   const rc=rows.map(r=>r.getBoundingClientRect());
+   d={rows,i,pid:e.pointerId,row:rows[i],sy:e.clientY,cy:e.clientY,ss:sc,tops:rc.map(r=>r.top+sc),hs:rc.map(r=>r.height),tgt:[],order:rows.map((_,k)=>k),gap:rows.length>1?rc[1].top-rc[0].bottom:0};
+   gp.setPointerCapture(e.pointerId);rows.forEach((r,k)=>{r.classList.add(k===i?"drag":"shift")});
+   if(navigator.vibrate)navigator.vibrate(10);d.raf=requestAnimationFrame(frame)});
+  gp.addEventListener("pointermove",e=>{if(d&&e.pointerId===d.pid){d.cy=e.clientY;e.preventDefault()}});
   gp.addEventListener("pointerup",()=>end(true));gp.addEventListener("pointercancel",()=>end(false));
+  gp.addEventListener("contextmenu",e=>e.preventDefault());
   gp.addEventListener("keydown",e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();const i=st.areas.findIndex(a=>a.id===gp.dataset.id),j=i+(e.key==="ArrowUp"?-1:1);if(j<0||j>=st.areas.length)return;[st.areas[i],st.areas[j]]=[st.areas[j],st.areas[i]];save();render();const n=document.querySelector('.grip[data-id="'+gp.dataset.id+'"]');if(n)n.focus()})})}
 function bindNewArea(sel){const b=document.getElementById("nab");if(!b)return;b.onclick=()=>{const i=document.getElementById("na"),n=i.value.trim();if(!n)return;const id=addArea(n),s=document.getElementById(sel),o=document.createElement("option");o.value=id;o.textContent=n;s.appendChild(o);s.value=id;i.value=""}}
 const newAreaRow=()=>`<div class="row" style="align-items:center"><input id="na" placeholder="${esc(t("newArea"))}" style="margin:0"><button type="button" id="nab" style="flex:none">${t("addA")}</button></div>`;
@@ -278,6 +290,7 @@ function tick(){const e=document.getElementById("clock");if(e)e.textContent=new 
 tick();setInterval(tick,1000);
 const tt=document.getElementById("totop");tt.onclick=()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 window.addEventListener("scroll",()=>{tt.style.display=window.scrollY>300?"block":"none"},{passive:true});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(()=>caches.open("habits-"+VERSION).then(c=>c.add(location.pathname))).catch(()=>{})})}
 let lastDay=iso(today());
 function chk(){const d=iso(today());if(d!==lastDay){lastDay=d;if(tab==="today")render()}}
 setInterval(chk,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});
