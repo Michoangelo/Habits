@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Habits v1</title>
+<style>
+:root{--cell:#2a2a30;--bg:#0e0e10;--card:#1a1a1e;--tx:#f2f2f2;--mut:#9a9aa2;--ac:#deff0a;--acx:#111}
+body.light{--cell:#e2e2da;--bg:#f4f4f0;--card:#fff;--tx:#161616;--mut:#666;--ac:#7a8f00;--acx:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px 90px}
+h1{font-size:22px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 4px}.when{text-align:right;font-weight:700;line-height:1.2}#today{font-size:14px;color:var(--mut)}#clock{font-size:22px;font-variant-numeric:tabular-nums}
+.verline{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 0}.totop{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%;background:var(--ac)!important;color:var(--acx);font-size:20px;font-weight:700;display:none;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.4)}#toast{z-index:20}
+.tag{display:inline-block;background:var(--ac);color:var(--acx);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-bottom:6px}.hl{border:2px solid var(--ac)!important}.sub{color:var(--mut);font-size:13px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0}
+.area{color:var(--hct,var(--ac));font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.name{font-size:24px;line-height:1.2;font-weight:700;margin:2px 0}.id{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;margin-top:12px}
+button{font:inherit;border:0;border-radius:12px;padding:12px;min-height:44px;cursor:pointer;flex:1;background:#2a2a30;color:var(--tx)}
+body.light button{background:#e6e6e0}
+button.pri{background:var(--hc,var(--ac));color:var(--acx);font-weight:700}
+button.done{outline:2px solid var(--ac)}
+details{margin-top:10px;color:var(--mut);font-size:14px}summary{cursor:pointer;min-height:32px}
+.bar{height:8px;border-radius:8px;background:#2a2a30;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+#toast{position:fixed;left:16px;right:16px;bottom:80px;background:var(--ac);color:var(--acx);padding:12px 14px;border-radius:14px;display:none;justify-content:space-between;align-items:center}
+#toast button{flex:none;background:transparent;color:var(--acx);font-weight:700;padding:4px 8px;min-height:32px}
+.fill{color:var(--hct,var(--ac));font-weight:700}
+.main{margin:10px 0 0;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--hc,var(--ac)) 10%,transparent);border-left:3px solid var(--hct,var(--ac));font-size:15px}
+input,textarea,select{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid #3a3a42;border-radius:10px;padding:10px;margin:4px 0 10px}
+.hd{display:flex;gap:10px;align-items:flex-start}.hd .t{flex:1;min-width:0}
+.mini{display:flex;gap:6px;flex:none}.mini button{flex:none;padding:6px 12px;min-height:40px;font-size:14px;border-radius:10px}
+.seg{display:flex;gap:8px;margin:12px 0 0}.seg button{padding:8px;min-height:40px;font-size:14px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:10px;font-size:13px;color:var(--mut)}.info .k{color:var(--hct,var(--ac));font-size:11px;text-transform:uppercase;letter-spacing:.04em;display:block}
+@media(max-width:420px){.info{grid-template-columns:1fr}}
+.stats{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dots{display:flex;gap:4px}.dot{width:24px;height:24px;border-radius:50%;background:var(--cell);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.dot.full{background:var(--hc,var(--ac));color:var(--acx);font-weight:700}.dot.tiny{background:color-mix(in srgb,var(--hc,var(--ac)) 40%,var(--cell));color:var(--tx)}.dot.tdy,.cell.tdy{outline:1.5px solid var(--tx)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.ghost{flex:none;background:transparent!important;color:var(--mut);padding:4px 8px;min-height:36px;font-size:14px}
+.heat{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:12px}
+.cell{display:inline-block;aspect-ratio:1;border-radius:3px;background:var(--cell);min-width:8px}.heat .cell{width:auto;aspect-ratio:1;border-radius:3px;min-width:0}
+.cell.full{background:var(--hc,var(--ac))}.cell.tiny{background:color-mix(in srgb,var(--hc,var(--ac)) 40%,var(--cell))}.cell.fut{background:transparent}
+.legend{display:flex;gap:12px;align-items:center;margin-top:10px;font-size:12px;color:var(--mut);flex-wrap:wrap}.legend .cell{width:12px;vertical-align:middle}
+details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-top:10px;min-height:32px;display:flex;align-items:center}
+.fd .main{margin-top:4px}.fd .info{margin-top:4px}
+.foot{gap:8px;flex-wrap:wrap}
+.hc{--hc:var(--hd);--hct:var(--hc);border-left:4px solid var(--hc)}body.light .hc{--hc:var(--hcl)}
+.chev{flex:none;width:36px;min-height:40px;padding:0;background:transparent!important;color:var(--hct,var(--ac));font-size:18px}
+.mini{gap:14px}.cr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.cp .dot{width:22px;height:22px}.hd{gap:6px}.cp .hd{align-items:center}.cp .t{cursor:pointer}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.swb{background:var(--sw);flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid transparent}body.light button.pri{background:var(--hc,var(--ac));color:var(--acx)}body.light .swb{background:var(--swl)}.swb.on{border-color:var(--tx)}
+.sechd{flex:none;width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent!important;padding:0;min-height:40px;color:var(--tx);text-align:left}.chv{color:var(--ac);font-size:18px}
+.grip{flex:none;width:40px;min-height:44px;padding:0;background:transparent!important;color:var(--mut);font-size:20px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.arow.drag{background:var(--bg);outline:2px solid var(--ac);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.area.ct{font-size:16px;font-weight:700}
+.draft{background:var(--ac);color:var(--acx);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style></head><body>
+<div class="top"><h1><span id="t_title"></span></h1><div class="when"><div id="today"></div><div id="clock"></div></div></div>
+<div id="view"></div>
+<div class="verline"><span id="t_title2"></span> <span class="draft" id="ver"></span></div>
+<button id="totop" class="totop" type="button">↑</button>
+<div id="toast"><span id="toastmsg"></span><button id="undo"></button></div>
+<div class="tabs"><button id="tab_today" class="pri"></button><button id="tab_set"></button></div>
+<script>
+const VERSION="v1";
+const S={
+en:{title:"Habits",today:"Today",settings:"Settings",full:"Full",tiny:"Tiny",undo:"Undo",done:"Done",doneFull:"Done: full",doneTiny:"Done: tiny",
+week:"This week",of:"of",review:"Review",days:"days left",reviewToday:"Review today: keep, shrink or swap?",details:"Details",anchor:"Anchor",place:"Time and place",pair:"Pairing",reward:"Reward",obstacle:"If it gets hard",
+lang:"Language",theme:"Light mode",export:"Export backup",import:"Import backup",imported:"Backup imported",badfile:"Not a valid backup",logged:"Logged",removed:"Removed",
+Body:"Body",Mind:"Mind",Career:"Career",daily:"Daily",skip:"Skipped",warn:"Data stays on this device only. Export a backup before every update.",pre:"After I ",mid:", I will ",thn:"Then I ",fWhen:"After I… (anchor)",fAct:"I will… (main action)",fThen:"Then I… (optional)",req2:"Please fill this in, or go back",viewList:"List",viewHeat:"Heat map",streak:"Streak",total:"Total",last:"Last {n} weeks",sentence:"Sentence",infoL:"Info",dayEnd:"Day ends at",dayEndHint:"Before this time, activity counts for the previous day. At 3:00 am, logging at 1:00 am counts as yesterday.",colorL:"Color",expand:"Expand",collapse:"Collapse",inSent:"Shown in the habit sentence",top:"Back to top",areasT:"Areas",newArea:"New area name",addA:"Add area",areaDeleted:"Area deleted",reorder:"Hold and drag to reorder",add:"Add habit",edit:"Edit",save:"Save",cancel:"Cancel",del:"Delete",confirmDel:"Delete this habit and its history?",deleted:"Habit deleted",saved:"Saved",other:"Other",area:"Area",fName:"Habit name",fId:"Identity (I'm someone who…)",fCard:"Main action (After I ___, I will ___)",fFull:"Full version",fTiny:"Tiny version",fPer:"Times per week (1-7)",fAnchor:"Anchor",fReview:"Review date",opt:"Optional",req:"Name, anchor and main action are required"},
+zh:{title:"習慣",today:"今天",settings:"設定",full:"完整版",tiny:"迷你版",undo:"復原",done:"完成",doneFull:"完成:完整版",doneTiny:"完成:迷你版",
+week:"本週",of:"/",review:"檢討",days:"天後",reviewToday:"今天檢討:保留、縮小還是替換?",details:"詳情",anchor:"觸發點",place:"時間與地點",pair:"配對享受",reward:"獎勵",obstacle:"遇到困難時",
+lang:"語言",theme:"淺色模式",export:"匯出備份",import:"匯入備份",imported:"備份已匯入",badfile:"備份檔無效",logged:"已記錄",removed:"已移除",
+Body:"身體",Mind:"心智",Career:"事業",daily:"每天",skip:"略過",warn:"資料只存在這部裝置。每次更新前請先匯出備份。",pre:"當我",mid:"之後,我會",thn:"然後",fWhen:"當我…之後(觸發點)",fAct:"我會…(主要行動)",fThen:"然後我…(選填)",req2:"請填寫,或返回上一步",viewList:"列表",viewHeat:"熱力圖",streak:"連續",total:"總計",last:"最近 {n} 週",sentence:"句子",infoL:"資料",dayEnd:"一天結束於",dayEndHint:"在這個時間之前的紀錄會算在前一天。設為凌晨 3:00 時,凌晨 1:00 的紀錄算昨天。",colorL:"顏色",expand:"展開",collapse:"收合",inSent:"會顯示在習慣句子裡",top:"回到頂部",areasT:"領域",newArea:"新領域名稱",addA:"新增領域",areaDeleted:"領域已刪除",reorder:"按住拖曳排序",add:"新增習慣",edit:"編輯",save:"儲存",cancel:"取消",del:"刪除",confirmDel:"刪除這個習慣和它的紀錄?",deleted:"習慣已刪除",saved:"已儲存",other:"其他",area:"領域",fName:"習慣名稱",fId:"身份(我是…的人)",fCard:"主要行動(當我___之後,我會___)",fFull:"完整版",fTiny:"迷你版",fPer:"每週次數(1-7)",fAnchor:"觸發點",fReview:"檢討日",opt:"選填",req:"名稱、觸發點和主要行動必填"}};
+const H=[
+{id:"body",when:{en:"change out of my work clothes",zh:"換下工作服"},act:{en:"do a 20-minute Zone 2 run at the 水塘 within 15 minutes of getting home, or an indoor HIIT circuit if it rains",zh:"在回家 15 分鐘內到水塘跑 20 分鐘第二區間跑步,下雨就在室內做 HIIT"},then:{en:"",zh:""},area:"Body",target:3,review:"2027-01-12",
+ name:{en:"Zone 2 run",zh:"第二區間跑步"},
+ id_:{en:"I'm someone who moves daily, not just on gym days.",zh:"我是每天都會動起來的人,不只在健身日。"},
+ full:{en:"20-minute Zone 2 run",zh:"20 分鐘第二區間跑步"},
+ tiny:{en:"One round of a short home HIIT circuit",zh:"在家做一輪簡短 HIIT"},
+ anchor:{en:"After I change out of my work clothes",zh:"換下工作服之後"},
+ place:{en:"Within 15 minutes of getting home, at the reservoir (水塘). If it rains, indoor HIIT.",zh:"回家 15 分鐘內,在水塘。下雨就在室內做 HIIT。"},
+ pair:{en:"Run: podcasts or audiobooks. HIIT: a pre-picked YouTube analysis video or anime episode.",zh:"跑步:Podcast 或有聲書。HIIT:事先選好的 YouTube 分析影片或動畫一集。"},
+ reward:{en:"Tick it, then write one line about how it felt.",zh:"打勾,然後寫一句感受。"},
+ obstacle:{en:"Too tired: one HIIT round. Short on time: a 5-minute walk or jog counts.",zh:"太累:做一輪 HIIT。時間不夠:5 分鐘步行或慢跑也算。"}},
+{id:"mind",when:{en:"get into bed",zh:"躺上床"},act:{en:"journal on my phone, the full 10 to 15 minutes if it's early and one sentence if it's late",zh:"用手機寫日記:早就寫完整的 10 至 15 分鐘,晚就寫一句話"},then:{en:"tick it and put the phone down",zh:"打勾,放下手機"},area:"Mind",target:7,review:"2027-01-12",
+ name:{en:"Journaling",zh:"寫日記"},
+ id_:{en:"I'm someone who makes time to journal.",zh:"我是會抽時間寫日記的人。"},
+ full:{en:"Log most of the day, 10 to 15 minutes",zh:"記下當天大部分的事,10 至 15 分鐘"},
+ tiny:{en:"One sentence, or the single most important thing",zh:"一句話,或當天最重要的一件事"},
+ anchor:{en:"After I get into bed",zh:"躺上床之後"},
+ place:{en:"In bed, on my phone. Early means full, late means tiny.",zh:"在床上用手機寫。早就寫完整版,晚就寫迷你版。"},
+ pair:{en:"Skipped",zh:"略過"},
+ reward:{en:"Tick it, put the phone down, turn off the light.",zh:"打勾,放下手機,關燈。"},
+ obstacle:{en:"Too sleepy: tiny. In another app: close it, write one sentence first. Out late: journal on the way home or next morning. Missed a day: one line next night, no catching up.",zh:"太睏:迷你版。跑去別的 App:先關掉,先寫一句。晚歸:回家路上或隔天早上補寫。漏了一天:隔晚寫一句,不用補。"}},
+{id:"career",when:{en:"have dinner or finish working out",zh:"吃完晚飯或運動完"},act:{en:"do a 1~2 hour portfolio work session, or on a tiny day open it, check where it stands and confirm the next action",zh:"做 1~2 小時的作品集工作時段;迷你日就打開它、看進度、確認下一步"},then:{en:"tick the day off on a calendar",zh:"在日曆上打勾"},area:"Career",target:3,review:"2027-01-12",
+ name:{en:"Portfolio work session",zh:"作品集工作時段"},
+ id_:{en:"I'm someone who builds a portfolio through steady, consistent work.",zh:"我是靠穩定持續的工作建立作品集的人。"},
+ full:{en:"One 1~2 hour work session",zh:"一個 1~2 小時的工作時段"},
+ tiny:{en:"Open the portfolio, check where it stands, write or confirm the next action",zh:"打開作品集,看進度,寫下或確認下一步"},
+ anchor:{en:"After dinner, or after working out",zh:"晚飯後,或運動後"},
+ place:{en:"Not set yet",zh:"尚未設定"},pair:{en:"Not set yet",zh:"尚未設定"},
+ reward:{en:"Tick the day off on a calendar, then a drink or snack.",zh:"在日曆上打勾,然後享用飲料或小食。"},
+ obstacle:{en:"Not set yet",zh:"尚未設定"}}];
+
+Object.assign(S.en,{back:"Back",next:"Next",skip:"Skip",create:"Create habit",stepOf:"Step",reviewT:"Review",perwk:"per week",leave:"Leave? Your answers will be lost.",allset:"Looks right? Save it, or go back to change an answer."});
+Object.assign(S.zh,{back:"上一步",next:"下一步",skip:"略過",create:"建立習慣",stepOf:"步驟",reviewT:"檢視",perwk:"每週",leave:"要離開嗎?你的答案會消失。",allset:"沒問題就儲存,或返回修改。"});
+const STEPS=[
+{k:"area",ty:"area",q:{en:"Which area is this habit for?",zh:"這個習慣屬於哪個領域?"},g:{en:"Pick the part of life it helps most.",zh:"選它最有幫助的生活範疇。"},ph:{en:"",zh:""}},
+{k:"id_",ty:"text",req:1,q:{en:"Identity: I'm someone who…",zh:"身份:我是…的人"},g:{en:"Think about who you're becoming, not just what you'll do. Example: …moves daily, not just on gym days.",zh:"想想你正在成為怎樣的人,而不只是要做什麼。例如:…每天都會動起來,不只在健身日。"},ph:{en:"I'm someone who…",zh:"我是…的人"}},
+{k:"name",ty:"text",req:1,q:{en:"Habit name",zh:"習慣名稱"},g:{en:"A few words you can do the same way each time. Example: Zone 2 run, Journaling.",zh:"幾個字就好,讓你每次都能用同一方式去做。例如:第二區間跑步、寫日記。"},ph:{en:"Zone 2 run",zh:"第二區間跑步"}},
+{k:"full",ty:"text",req:1,q:{en:"Full version",zh:"完整版本"},g:{en:"What does a good day look like? Be specific about the size. Example: 20-minute Zone 2 run.",zh:"狀態好的一天是怎樣?說清楚份量。例如:20 分鐘第二區間跑步。"},ph:{en:"20-minute run",zh:"20 分鐘跑步"}},
+{k:"tiny",ty:"text",req:1,q:{en:"Tiny version",zh:"迷你版本"},g:{en:"What counts on your worst day? Small enough that you can't say no, but it still keeps the habit alive. Example: one round of a short home HIIT circuit.",zh:"最差的一天,什麼也算數?小到無法拒絕,但仍能維持習慣。例如:在家做一輪簡短 HIIT。"},ph:{en:"One round of HIIT",zh:"一輪 HIIT"}},
+{k:"target",ty:"freq",q:{en:"Frequency",zh:"頻率"},g:{en:"How many times per week? Choose a minimum you'd hit even in a busy week. Daily can be a bonus. Decide this before the anchor, because it affects which anchor works.",zh:"每週幾次?選一個即使很忙也做得到的最低次數,每天做可以當獎勵。要在觸發點之前決定,因為它會影響哪個觸發點適合。"}},
+{k:"when",ty:"text",req:1,q:{en:"Anchor: After I…",zh:"觸發點:當我…之後"},g:{en:"Pick something that already happens in your day. Example: change out of my work clothes.",zh:"選一件你每天本來就會做的事。例如:換下工作服。"},ph:{en:"get into bed",zh:"躺上床"}},
+{k:"act",ty:"area_text",req:1,q:{en:"Main action: I will…",zh:"主要行動:我會…"},g:{en:"Say what you'll do, and add where, how long, or an if-then rule. Example: do a 20-minute run at the reservoir, or a HIIT circuit if it rains.",zh:"說明你會做什麼,可加上地點、時長或「如果…就…」。例如:在水塘跑 20 分鐘,下雨就做 HIIT。"},ph:{en:"do a 20-minute run…",zh:"跑 20 分鐘…"}},
+{k:"then",ty:"text",opt:1,q:{en:"Reward: Then I…",zh:"獎勵:然後我…"},g:{en:"Optional. Something small right after, so it feels good. Example: tick it and write one line about how it felt.",zh:"選填。做完馬上做的小事,讓它有好感覺。例如:打勾,寫一句感受。"},ph:{en:"tick it",zh:"打勾"}},
+{k:"place",ty:"text",opt:1,q:{en:"Time and place",zh:"時間與地點"},g:{en:"Optional. Where and when exactly? Example: within 15 minutes of getting home, at the reservoir.",zh:"選填。確切的時間和地點。例如:回家 15 分鐘內,在水塘。"},ph:{en:"",zh:""}},
+{k:"pair",ty:"text",opt:1,q:{en:"Pairing",zh:"配對享受"},g:{en:"Optional. Something you enjoy only while doing this habit. Example: podcasts on the run.",zh:"選填。只在做這個習慣時才享受的事。例如:跑步時聽 Podcast。"},ph:{en:"",zh:""}},
+{k:"obstacle",ty:"area_text",opt:1,q:{en:"Obstacle plan",zh:"障礙對策"},g:{en:"Optional. One or more if-then plans for when it gets hard. Example: If I'm too tired, I do the tiny version.",zh:"選填。遇到困難時的「如果…就…」。例如:如果太累,就做迷你版。"},ph:{en:"",zh:""}},
+{k:"review",ty:"date",req:1,q:{en:"Review date",zh:"檢討日"},g:{en:"When will you decide to keep, shrink or swap it? Two weeks is a good first check.",zh:"什麼時候決定保留、縮小還是替換?兩週是不錯的第一次檢討。"}},
+{k:"_end",ty:"end"}];
+let wz=null;
+function startWiz(){const d=today();d.setDate(d.getDate()+14);wz={i:0,d:{area:st.areas[0].id,target:3,review:iso(d)}};tab="wiz";render()}
+function wzRead(){const e=document.getElementById("wi");if(e)wz.d[STEPS[wz.i].k]=e.value.trim()}
+function wzObj(){const d=wz.d;return{id:"h"+Date.now(),area:d.area||"Other",target:Math.max(1,Math.min(7,parseInt(d.target)||3)),review:d.review||"",color:nextColor(),name:d.name||"",when:d.when||"",act:d.act||"",then:d.then||"",id_:d.id_||"",full:d.full||"",tiny:d.tiny||"",place:d.place||"",pair:d.pair||"",reward:"",obstacle:d.obstacle||""}}
+function renderWiz(v){const l=st.lang,s=STEPS[wz.i],d=wz.d,n=STEPS.length-1;let body="";
+ if(s.ty==="end"){const o=wzObj();
+  body=`<div class="area">${t("reviewT")}</div><div class="name">${esc(o.name)}</div><div class="main">${sentence(o)}</div><p class="sub">${[["full","full"],["tiny","tiny"],["place","place"],["pair","pair"],["obstacle","obstacle"]].filter(a=>o[a[0]]).map(a=>"<b>"+t(a[1])+":</b> "+esc(o[a[0]])).join("<br>")}<br><b>${t("perwk")}:</b> ${o.target}<br><b>${t("review")}:</b> ${esc(o.review)}</p><div class="sub">${t("allset")}</div>
+  <div class="row"><button id="wb">${t("back")}</button><button id="wn" class="pri">${t("create")}</button></div>`}
+ else{const val=d[s.k]==null?"":d[s.k];let inp="";
+  if(s.ty==="area")inp=`<select id="wi">${st.areas.map(a=>`<option value="${esc(a.id)}" ${val===a.id?"selected":""}>${esc(g(a.name))}</option>`).join("")}</select>`+newAreaRow();
+  else if(s.ty==="freq")inp=`<select id="wi">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${+val===x?"selected":""}>${x===7?t("daily"):x+" / "+t("perwk")}</option>`).join("")}</select>`;
+  else if(s.ty==="date")inp=`<input id="wi" type="date" value="${esc(val)}">`;
+  else if(s.ty==="area_text")inp=`<textarea id="wi" class="${SENT.includes(s.k)?"hl":""}" rows="4" placeholder="${esc(s.ph?s.ph[l]:"")}">${esc(val)}</textarea>`;
+  else inp=`<input id="wi" class="${SENT.includes(s.k)?"hl":""}" value="${esc(val)}" placeholder="${esc(s.ph?s.ph[l]:"")}">`;
+  const hint=(s.k==="act"&&d.full)?`<div class="sub">${t("full")}: ${esc(d.full)}</div>`:"";
+  body=`<div class="area">${t("stepOf")} ${wz.i+1} / ${n}</div><div class="bar"><i style="width:${(wz.i+1)/n*100}%"></i></div>${SENT.includes(s.k)?`<div class="tag" style="margin-top:12px">✦ ${t("inSent")}</div>`:""}<div class="name" style="margin-top:${SENT.includes(s.k)?0:12}px">${esc(s.q[l])}</div><p class="sub">${esc(s.g[l])}</p>${hint}${inp}
+  <div class="row"><button id="wb">${wz.i===0?t("cancel"):t("back")}</button>${s.opt?`<button id="ws">${t("skip")}</button>`:""}<button id="wn" class="pri">${t("next")}</button></div>`}
+ v.innerHTML=`<div class="card">${body}</div>`;
+ const e=document.getElementById("wi");if(e&&e.tagName!=="SELECT")e.focus();if(s.ty==="area")bindNewArea("wi");
+ document.getElementById("wb").onclick=()=>{wzRead();if(wz.i===0){if(Object.keys(wz.d).length>3&&!confirm(t("leave")))return;wz=null;tab="today";render()}else{wz.i--;render()}};
+ const ws=document.getElementById("ws");if(ws)ws.onclick=()=>{const e=document.getElementById("wi");if(e)wz.d[s.k]="";wz.i++;render()};
+ document.getElementById("wn").onclick=()=>{if(s.ty==="end"){const o=wzObj();st.habits.push(o);save();wz=null;tab="today";render();toast(t("saved"),()=>{st.habits=st.habits.filter(x=>x.id!==o.id);save();render()});return}
+  wzRead();if(s.req&&!String(wz.d[s.k]||"").trim()){toast(t("req2"),()=>{});return}wz.i++;render()}}
+const KEY="habits_v1";
+function today(){const d=new Date();d.setHours(d.getHours()-((typeof st!=="undefined"&&st.dayEnd)||0));return d}
+const DEFAREAS=[{id:"Body",name:{en:"Body",zh:"身體"}},{id:"Mind",name:{en:"Mind",zh:"心智"}},{id:"Career",name:{en:"Career",zh:"事業"}},{id:"Other",name:{en:"Other",zh:"其他"}}];
+const cloneA=()=>JSON.parse(JSON.stringify(DEFAREAS));
+let st=load();
+const g=v=>v==null?"":(typeof v==="string"?v:(v[st.lang]||v.en||""));
+let editId=null;
+function cleanAreas(a){if(!Array.isArray(a))return cloneA();const r=a.filter(x=>x&&typeof x.id==="string"&&x.id&&x.name&&(typeof x.name==="string"||typeof x.name==="object"));if(!r.some(x=>x.id==="Other"))r.push(cloneA()[3]);return r}
+const an=id=>{const a=st.areas.find(x=>x.id===id);return a?g(a.name):(id==="Other"?t("other"):String(id||""))};
+function addArea(n){const id="a"+Date.now();st.areas.push({id,name:n});save();return id}
+function bindDrag(c){
+ c.querySelectorAll(".grip").forEach(gp=>{
+  let tm=null,row=null,on=false,sx=0,sy=0;
+  const start=()=>{on=true;row=gp.closest(".arow");row.classList.add("drag");if(navigator.vibrate)navigator.vibrate(10)};
+  gp.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=e.clientX;sy=e.clientY;gp.setPointerCapture(e.pointerId);tm=setTimeout(start,e.pointerType==="mouse"?0:200);e.preventDefault()});
+  gp.addEventListener("pointermove",e=>{
+   if(!on){if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(tm);tm=null}return}
+   const y=e.clientY;if(y<60)window.scrollBy(0,-12);else if(y>innerHeight-120)window.scrollBy(0,12);
+   const rows=[...c.querySelectorAll(".arow")].filter(r=>r!==row);let before=null;
+   for(const r of rows){const b=r.getBoundingClientRect();if(y<b.top+b.height/2){before=r;break}}
+   if(before){if(row.nextSibling!==before)c.insertBefore(row,before)}else if(c.lastElementChild!==row)c.appendChild(row)});
+  const end=ok=>{clearTimeout(tm);tm=null;if(!on)return;on=false;row.classList.remove("drag");
+   if(ok){const ids=[...c.querySelectorAll(".arow")].map(r=>r.dataset.id);st.areas=ids.map(id=>st.areas.find(a=>a.id===id));save()}render()};
+  gp.addEventListener("pointerup",()=>end(true));gp.addEventListener("pointercancel",()=>end(false));
+  gp.addEventListener("keydown",e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();const i=st.areas.findIndex(a=>a.id===gp.dataset.id),j=i+(e.key==="ArrowUp"?-1:1);if(j<0||j>=st.areas.length)return;[st.areas[i],st.areas[j]]=[st.areas[j],st.areas[i]];save();render();const n=document.querySelector('.grip[data-id="'+gp.dataset.id+'"]');if(n)n.focus()})})}
+function bindNewArea(sel){const b=document.getElementById("nab");if(!b)return;b.onclick=()=>{const i=document.getElementById("na"),n=i.value.trim();if(!n)return;const id=addArea(n),s=document.getElementById(sel),o=document.createElement("option");o.value=id;o.textContent=n;s.appendChild(o);s.value=id;i.value=""}}
+const newAreaRow=()=>`<div class="row" style="align-items:center"><input id="na" placeholder="${esc(t("newArea"))}" style="margin:0"><button type="button" id="nab" style="flex:none">${t("addA")}</button></div>`;
+const SENT=["when","act","then"];
+const PAL=["#deff0a","#ff9f1c","#ff4d4d","#ff5fa2","#c77dff","#7c83ff","#3aa0ff","#22e5ee","#2dd4a7","#4ade80","#ffd60a","#d6d3c4"];
+const PALL=["#6b7d00","#b85c00","#c62828","#c2185b","#7b2cbf","#4338ca","#1565c0","#00838f","#00796b","#2e7d32","#8a6d00","#6d6a58"];
+const lightOf=c=>PALL[PAL.indexOf(c)]||PALL[0];
+const hcol=x=>PAL.includes(x.color)?x.color:PAL[0];
+const mbtn=(h,cur)=>`<div class="mini"><button data-i="${h.id}" data-v="tiny" class="${cur==="tiny"?"pri done":""}">${cur==="tiny"?"✓ ":""}${t("tiny")}</button><button data-i="${h.id}" data-v="full" class="${cur==="full"?"pri done":""}">${cur==="full"?"✓ ":""}${t("full")}</button></div>`;
+const nextColor=()=>{const u=st.habits.map(hcol);return PAL.find(c=>!u.includes(c))||PAL[st.habits.length%PAL.length]};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.logs){if(!Array.isArray(d.habits))d.habits=JSON.parse(JSON.stringify(H));d.areas=cleanAreas(d.areas);d.habits=d.habits.map(x=>{if(x.act)return x;const s=H.find(y=>y.id===x.id);return s?Object.assign({},x,{when:s.when,act:s.act,then:s.then}):x});return d}}catch(e){}return{lang:"en",light:false,logs:{},areas:cloneA(),habits:JSON.parse(JSON.stringify(H))}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const t=k=>S[st.lang][k]||k;
+const iso=d=>{const z=new Date(d);return z.getFullYear()+"-"+String(z.getMonth()+1).padStart(2,"0")+"-"+String(z.getDate()).padStart(2,"0")};
+function weekDays(){const n=today(),dow=(n.getDay()+6)%7,a=[];for(let i=0;i<7;i++){const d=new Date(n);d.setDate(n.getDate()-dow+i);a.push(iso(d))}return a}
+function daysTo(s){const a=new Date(iso(today())+"T00:00:00"),b=new Date(s+"T00:00:00");return Math.round((b-a)/864e5)}
+let tab="today",tm,last;
+function toast(msg,fn){document.getElementById("toastmsg").textContent=msg;const u=document.getElementById("undo");u.textContent=t("undo");u.onclick=()=>{fn();hide()};const e=document.getElementById("toast");e.style.display="flex";clearTimeout(tm);tm=setTimeout(hide,5000)}
+function hide(){document.getElementById("toast").style.display="none"}
+function mark(id,v){const day=iso(today());const L=st.logs[id]=st.logs[id]||{};const prev=L[day];
+ if(prev===v){delete L[day];save();render();toast(t("removed"),()=>{L[day]=prev;save();render()})}
+ else{L[day]=v;save();render();toast(t("logged"),()=>{if(prev)L[day]=prev;else delete L[day];save();render()})}}
+function sentence(h){const f=s=>`<span class="fill">${esc(s)}</span>`,zh=st.lang==="zh";
+ if(!g(h.act))return esc(g(h.card));
+ let o=t("pre")+(g(h.when)?f(g(h.when)):"")+t("mid")+f(g(h.act))+(zh?"。":".");
+ if(g(h.then))o+=" "+t("thn")+f(g(h.then))+(zh?"。":".");return o}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+ const l=st.lang;document.documentElement.lang=l==="zh"?"zh-Hant":"en";document.body.classList.toggle("light",!!st.light);
+ document.getElementById("t_title").textContent=t("title");document.getElementById("t_title2").textContent=t("title");document.getElementById("totop").setAttribute("aria-label",t("top"));document.getElementById("ver").textContent=VERSION;
+ document.getElementById("today").textContent=today().toLocaleDateString(l==="zh"?"zh-HK":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ document.getElementById("tab_today").textContent=t("today");document.getElementById("tab_set").textContent=t("settings");
+ document.getElementById("tab_today").className=tab!=="set"?"pri":"";document.getElementById("tab_set").className=tab==="set"?"pri":"";
+ const v=document.getElementById("view");
+ if(tab==="set"){v.innerHTML=`<div class="card"><div class="area ct">${t("lang")}</div><div class="row"><button id="en" class="${l==="en"?"pri":""}">English</button><button id="zh" class="${l==="zh"?"pri":""}">繁體中文</button></div>
+ <div class="row"><button id="th">${t("theme")}: ${st.light?"ON":"OFF"}</button></div></div>
+ <div class="card"><button class="sechd" id="af" aria-expanded="${!st.areasFold}"><span class="area ct">${t("areasT")} · ${st.areas.length}</span><span class="chv">${st.areasFold?"▸":"▾"}</span></button>${st.areasFold?"":`<div id="arl">${st.areas.map((a,i)=>`<div class="row arow" data-id="${esc(a.id)}" style="align-items:center"><button class="grip" data-id="${esc(a.id)}" aria-label="${esc(t("reorder"))}">☰</button><input class="arn" data-i="${i}" value="${esc(g(a.name))}" style="margin:0"><span class="sub" style="flex:none">${st.habits.filter(x=>x.area===a.id).length}</span>${a.id==="Other"?"":`<button class="ard" data-i="${i}" style="flex:none">${t("del")}</button>`}</div>`).join("")}</div>${newAreaRow()}`}</div>
+ <div class="card"><div class="area ct">${t("dayEnd")}</div><select id="de">${[0,1,2,3,4,5,6].map(x=>`<option value="${x}" ${(st.dayEnd||0)===x?"selected":""}>${l==="zh"?(x===0?"午夜 12:00":"凌晨 "+x+":00"):(x===0?"12:00 am (midnight)":x+":00 am")}</option>`).join("")}</select><div class="sub">${t("dayEndHint")}</div></div>
+ <div class="card"><div class="row"><button id="ex">${t("export")}</button><button id="im">${t("import")}</button></div><input type="file" id="fi" accept=".json" hidden><div class="sub" style="margin-top:10px">${t("warn")}</div></div>`;
+  document.getElementById("en").onclick=()=>{st.lang="en";save();render()};document.getElementById("zh").onclick=()=>{st.lang="zh";save();render()};
+  document.querySelectorAll(".arn").forEach(e=>e.onchange=()=>{const a=st.areas[+e.dataset.i],n=e.value.trim();if(n){if(typeof a.name==="object")a.name[st.lang]=n;else a.name=n;save()}render()});
+  document.querySelectorAll(".ard").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,a=st.areas[i],mv=st.habits.filter(x=>x.area===a.id).map(x=>x.id);st.areas.splice(i,1);st.habits.forEach(x=>{if(x.area===a.id)x.area="Other"});save();render();toast(t("areaDeleted"),()=>{st.areas.splice(i,0,a);st.habits.forEach(x=>{if(mv.includes(x.id))x.area=a.id});save();render()})});
+  const nb=document.getElementById("nab");if(nb)nb.onclick=()=>{const n=document.getElementById("na").value.trim();if(!n)return;addArea(n);render()};
+  document.getElementById("af").onclick=()=>{st.areasFold=!st.areasFold;save();render()};
+  const arl=document.getElementById("arl");if(arl)bindDrag(arl);
+  document.getElementById("de").onchange=e=>{st.dayEnd=parseInt(e.target.value)||0;save();render()};
+  document.getElementById("th").onclick=()=>{st.light=!st.light;save();render()};
+  document.getElementById("ex").onclick=()=>{const b=new Blob([JSON.stringify(st)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="habits-backup-"+iso(today())+".json";a.click()};
+  document.getElementById("im").onclick=()=>document.getElementById("fi").click();
+  document.getElementById("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.logs!=="object")throw 0;st={lang:d.lang==="zh"?"zh":"en",light:!!d.light,areas:cleanAreas(d.areas),areasFold:!!d.areasFold,view:d.view==="heat"?"heat":"list",dayEnd:Math.max(0,Math.min(6,parseInt(d.dayEnd)||0)),fold:d.fold&&typeof d.fold==="object"?d.fold:{},logs:d.logs,habits:Array.isArray(d.habits)?d.habits:JSON.parse(JSON.stringify(H))};save();render();toast(t("imported"),()=>{})}catch(x){toast(t("badfile"),()=>{})}};r.readAsText(f)};
+  return}
+ if(tab==="wiz"&&wz){renderWiz(v);return}
+ if(tab==="form"){const x=st.habits.find(q=>q.id===editId)||{area:"Other",target:3};let fc=hcol(x);
+  const f=(k,lab,ml,req)=>{const hl=SENT.includes(k)?" hl":"";return `<label class="sub">${t(lab)}${req?" *":""}${hl?` <span class="tag">✦ ${t("inSent")}</span>`:""}</label>${ml?`<textarea id="f_${k}" class="${hl}" rows="3">${esc(g(x[k]))}</textarea>`:`<input id="f_${k}" class="${hl}" value="${esc(g(x[k]))}">`}`};
+  v.innerHTML=`<div class="card"><label class="sub">${t("area")}</label><select id="f_area">${st.areas.map(a=>`<option value="${esc(a.id)}" ${x.area===a.id?"selected":""}>${esc(g(a.name))}</option>`).join("")}</select>${newAreaRow()}
+  <label class="sub">${t("colorL")}</label><div class="sw">${PAL.map(c=>`<button type="button" class="swb${c===fc?" on":""}" data-c="${c}" style="--sw:${c};--swl:${lightOf(c)}" aria-label="${c}"></button>`).join("")}</div>${f("name","fName",0,1)}${f("when","fWhen",0,1)}${f("act","fAct",1,1)}${f("then","fThen",0)}${f("id_","fId",0)}${f("full","fFull",0)}${f("tiny","fTiny",0)}
+  <label class="sub">${t("fPer")}</label><input id="f_target" type="number" min="1" max="7" value="${x.target||3}">
+  <label class="sub">${t("fReview")}</label><input id="f_review" type="date" value="${x.review||""}">
+  ${f("place","place",0)}${f("pair","pair",0)}${f("reward","reward",0)}${f("obstacle","obstacle",1)}
+  <div class="row"><button id="fc">${t("cancel")}</button><button id="fs" class="pri">${t("save")}</button></div>
+  ${editId?`<div class="row"><button id="fd">${t("del")}</button></div>`:""}</div>`;
+  bindNewArea("f_area");document.querySelectorAll(".swb").forEach(b=>b.onclick=()=>{fc=b.dataset.c;document.querySelectorAll(".swb").forEach(z=>z.classList.toggle("on",z===b))});
+  document.getElementById("fc").onclick=()=>{tab="today";render()};
+  document.getElementById("fs").onclick=()=>{const val=k=>document.getElementById("f_"+k).value.trim();
+   if(!val("name")||!val("when")||!val("act")){toast(t("req"),()=>{});return}
+   const o={id:editId||("h"+Date.now()),area:val("area"),target:Math.max(1,Math.min(7,parseInt(val("target"))||3)),review:val("review"),color:fc};
+   ["name","when","act","then","id_","full","tiny","place","pair","reward","obstacle"].forEach(k=>{const old=x[k];o[k]=(old&&typeof old==="object"&&old[st.lang]===undefined?old:(old&&typeof old==="object"?Object.assign({},old,{[st.lang]:val(k)}):val(k)))});
+   if(editId)st.habits=st.habits.map(q=>q.id===editId?o:q);else st.habits.push(o);
+   save();tab="today";render();toast(t("saved"),()=>{})};
+  const fd=document.getElementById("fd");if(fd)fd.onclick=()=>{if(!confirm(t("confirmDel")))return;const i=st.habits.findIndex(q=>q.id===editId),hb=st.habits[i],lg=st.logs[editId];
+   st.habits.splice(i,1);delete st.logs[editId];save();tab="today";render();
+   toast(t("deleted"),()=>{st.habits.splice(i,0,hb);if(lg)st.logs[hb.id]=lg;save();render()})};
+  return}
+ const td=iso(today()),wk=weekDays(),zh=l==="zh";
+ const seg=`<div class="seg"><button id="vl" class="${st.view!=="heat"?"pri":""}">${t("viewList")}</button><button id="vh" class="${st.view==="heat"?"pri":""}">${t("viewHeat")}</button></div>`;
+ const streak=L=>{let c=0,d=today();if(!L[iso(d)])d.setDate(d.getDate()-1);while(L[iso(d)]){c++;d.setDate(d.getDate()-1)}return c};
+ const dl=zh?["一","二","三","四","五","六","日"]:["M","T","W","T","F","S","S"];
+ const skipRe=/^(Not set yet|尚未設定|Skipped|略過)$/;
+ let out="";
+ if(st.view==="heat"){
+  const W=Math.max(8,Math.min(53,Math.floor((v.clientWidth-36+3)/15))),now=today(),dow=(now.getDay()+6)%7,st0=new Date(now);st0.setDate(now.getDate()-dow-(W-1)*7);
+  out=st.habits.map(h=>{const L=st.logs[h.id]||{};let cells="",tot=0;
+   for(let i=0;i<W*7;i++){const d=new Date(st0);d.setDate(st0.getDate()+i);const k=iso(d),fut=k>td,v=L[k];if(v)tot++;
+    cells+=`<i class="cell ${fut?"fut":(v||"")}${k===td?" tdy":""}" title="${k}"></i>`}
+   return `<div class="card hc" style="--hd:${hcol(h)};--hcl:${lightOf(hcol(h))}"><div class="hd"><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div></div><div class="sub" style="text-align:right">${t("streak")}: ${streak(L)}<br>${t("total")}: ${tot}</div></div>
+   <div class="heat">${cells}</div><div class="foot"><div class="legend"><span><i class="cell"></i> –</span><span><i class="cell tiny"></i> ${t("tiny")}</span><span><i class="cell full"></i> ${t("full")}</span><span class="sub">${t("last").replace("{n}",W)}</span></div>${mbtn(h,L[td])}</div></div>`}).join("");
+ }else{
+  out=st.habits.map(h=>{const fo=st.fold&&st.fold[h.id],L=st.logs[h.id]||{},cur=L[td],n=wk.filter(d=>L[d]).length,dr=h.review?daysTo(h.review):null;
+  const rv=dr===null?"":(dr<=0?t("reviewToday"):`${t("review")}: ${dr} ${t("days")}`);
+  const info=[["tiny","tiny"],["full","full"],["place","place"],["pair","pair"],["reward","reward"],["obstacle","obstacle"]].map(a=>[a[1],g(h[a[0]])]).filter(a=>a[1]&&!skipRe.test(a[1])).map(a=>`<div><span class="k">${t(a[0])}</span> ${esc(a[1])}</div>`).join("");
+  const dots=wk.map((d,i)=>`<span class="dot ${L[d]||""}${d===td?" tdy":""}">${dl[i]}</span>`).join("");
+  const col=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i),hc=hcol(h);
+  const mb=mbtn(h,cur);
+  const st2=`<div class="stats"><div class="dots">${dots}</div><div class="sub">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>`;
+  if(col)return `<div class="card hc cp" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><button class="chev" data-t="${h.id}" aria-expanded="false" aria-label="${t("expand")}">▸</button><div class="t" data-t="${h.id}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div><div class="cr"><div><div class="dots">${dots}</div><div class="sub" style="margin-top:4px">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>${mb}</div></div>`;
+  return `<div class="card hc" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><button class="chev" data-t="${h.id}" aria-expanded="true" aria-label="${t("collapse")}">▾</button><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div><button class="ghost" data-e="${h.id}">${t("edit")}</button></div>
+  <div class="main">${sentence(h)}</div>
+  ${info?`<div class="info">${info}</div>`:""}
+  ${st2}
+  <div class="foot"><span class="sub">${rv}</span>${mb}</div></div>`}).join("");
+ }
+ v.innerHTML=seg+out+`<div class="row"><button id="addh" class="pri">+ ${t("add")}</button></div>`;
+ document.getElementById("vl").onclick=()=>{st.view="list";save();render()};document.getElementById("vh").onclick=()=>{st.view="heat";save();render()};
+ v.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st.fold=st.fold&&typeof st.fold==="object"?st.fold:{};const id=b.dataset.t,fo=st.fold[id],c=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i);st.fold[id]=!c;save();render()});
+ v.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>mark(b.dataset.i,b.dataset.v));
+ v.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>{editId=b.dataset.e;tab="form";render()});
+ document.getElementById("addh").onclick=startWiz}
+document.getElementById("tab_today").onclick=()=>{tab="today";render()};
+document.getElementById("tab_set").onclick=()=>{tab="set";render()};
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(st.view==="heat"&&tab==="today")render()},200)});
+function tick(){const e=document.getElementById("clock");if(e)e.textContent=new Date().toLocaleTimeString(st.lang==="zh"?"zh-HK":"en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true})}
+tick();setInterval(tick,1000);
+const tt=document.getElementById("totop");tt.onclick=()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+window.addEventListener("scroll",()=>{tt.style.display=window.scrollY>300?"block":"none"},{passive:true});
+let lastDay=iso(today());
+function chk(){const d=iso(today());if(d!==lastDay){lastDay=d;if(tab==="today")render()}}
+setInterval(chk,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});
+render();
+</script></body></html>
