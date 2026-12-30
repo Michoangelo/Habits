@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Habits v1.6</title>
+<title>Habits v1.7</title>
 <style>
 :root{--cell:#2a2a30;--bg:#0e0e10;--card:#1a1a1e;--tx:#f2f2f2;--mut:#9a9aa2;--ac:#deff0a;--acx:#111}
 body.light{--cell:#e2e2da;--bg:#f4f4f0;--card:#fff;--tx:#161616;--mut:#666;--ac:#7a8f00;--acx:#fff}
@@ -77,7 +77,7 @@ details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform
 <div id="toast"><span id="toastmsg"></span><button id="undo"></button></div>
 <nav class="tabs"><div class="pill"><i class="hl" id="hl"></i><button id="tab_today" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span id="t_today"></span></button><button id="tab_heat" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span id="t_heat"></span></button><button id="tab_set" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span id="t_set"></span></button></div></nav>
 <script>
-const VERSION="v1.6";
+const VERSION="v1.7";
 const S={
 en:{title:"Habits",today:"Today",settings:"Settings",full:"Full",tiny:"Tiny",undo:"Undo",done:"Done",doneFull:"Done: full",doneTiny:"Done: tiny",
 week:"This week",of:"of",review:"Review",days:"days left",reviewToday:"Review today: keep, shrink or swap?",details:"Details",anchor:"Anchor",place:"Time and place",pair:"Pairing",reward:"Reward",obstacle:"If it gets hard",
@@ -243,7 +243,7 @@ function render(){
  swOpen=null;document.documentElement.style.setProperty("--tabh",document.querySelector(".tabs").offsetHeight+"px");
  const l=st.lang;document.documentElement.lang=l==="zh"?"zh-Hant":"en";document.body.classList.toggle("light",!!st.light);
  document.getElementById("t_title").textContent=t("title");document.getElementById("totop").setAttribute("aria-label",t("top"));
- document.getElementById("today").textContent=today().toLocaleDateString(l==="zh"?"zh-HK":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ tick();
  document.getElementById("t_today").textContent=t("today");document.getElementById("t_set").textContent=t("settings");document.getElementById("t_heat").textContent=t("viewHeat");
  const ti=tab==="set"?2:tab==="heat"?1:0;document.getElementById("hl").style.transform="translateX("+ti*100+"%)";["tab_today","tab_heat","tab_set"].forEach((id,k)=>{const e=document.getElementById(id);e.classList.toggle("on",k===ti);if(k===ti)e.setAttribute("aria-current","page");else e.removeAttribute("aria-current")});
  const v=document.getElementById("view");
@@ -325,7 +325,7 @@ document.getElementById("tab_today").onclick=()=>{tab="today";render()};
 document.getElementById("tab_heat").onclick=()=>{tab="heat";render()};
 document.getElementById("tab_set").onclick=()=>{tab="set";render()};
 let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==="heat")render()},200)});
-function tick(){const e=document.getElementById("clock");if(e)e.textContent=new Date().toLocaleTimeString(st.lang==="zh"?"zh-HK":"en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true})}
+function tick(){const n=new Date(),h=document.getElementById("today");if(h)h.textContent=n.toLocaleDateString(st.lang==="zh"?"zh-HK":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const e=document.getElementById("clock");if(e)e.textContent=n.toLocaleTimeString(st.lang==="zh"?"zh-HK":"en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true})}
 tick();setInterval(tick,1000);
 const tt=document.getElementById("totop");tt.onclick=()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 window.addEventListener("scroll",()=>{tt.style.display=window.scrollY>300?"block":"none"},{passive:true});
