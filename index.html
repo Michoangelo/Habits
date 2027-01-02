@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Habits v1.7</title>
+<title>Habits v1.8-draft</title>
 <style>
 :root{--cell:#2a2a30;--bg:#0e0e10;--card:#1a1a1e;--tx:#f2f2f2;--mut:#9a9aa2;--ac:#deff0a;--acx:#111}
 body.light{--cell:#e2e2da;--bg:#f4f4f0;--card:#fff;--tx:#161616;--mut:#666;--ac:#7a8f00;--acx:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:0 16px calc(var(--tabh,80px) + 28px)}
 h1{font-size:22px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:15;margin:0 -16px 4px;padding:calc(env(safe-area-inset-top) + 14px) 16px 8px}.top::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-26px;z-index:-1;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 78%,transparent) 62%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,#000 58%,transparent);mask-image:linear-gradient(to bottom,#000 58%,transparent);pointer-events:none}
 .when{text-align:right;font-weight:700;line-height:1.2}#today{font-size:14px;color:var(--mut)}#clock{font-size:22px;font-variant-numeric:tabular-nums}
-.verline{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 0}.totop{position:fixed;right:16px;bottom:calc(var(--tabh,64px) + 12px);width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%;background:var(--ac)!important;color:var(--acx);font-size:20px;font-weight:700;display:none;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.4)}#toast{z-index:20}
+.verline{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 0}.totop{position:fixed;right:16px;bottom:calc(var(--tabh,64px) + 12px);width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%;background:var(--ac)!important;color:var(--acx);font-size:20px;font-weight:700;display:none;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.4)}#toast{z-index:40}
 .tag{display:inline-block;background:var(--ac);color:var(--acx);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-bottom:6px}.hl{border:2px solid var(--ac)!important}.sub{color:var(--mut);font-size:13px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0}
 .area{color:var(--hct,var(--ac));font-size:12px;letter-spacing:.06em;text-transform:uppercase}
@@ -70,14 +70,26 @@ details.fd summary{cursor:pointer;color:var(--mut);font-size:12px;text-transform
 @media (prefers-reduced-motion:no-preference){.sw-fg.snap{transition:transform .2s}}
 .draft{background:var(--ac);color:var(--acx);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+.hist{cursor:pointer;-webkit-tap-highlight-color:transparent}.hist .pen{color:var(--hct,var(--ac));font-weight:700}
+#shwrap{position:fixed;inset:0;z-index:30;display:none}#shwrap.on{display:block}
+#shbg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:78dvh;overflow:auto;box-shadow:0 -8px 32px rgba(0,0,0,.4)}
+.shhd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#shx{flex:none;width:44px;min-height:44px;padding:0;border-radius:50%;font-size:18px;background:var(--cell)}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--mut) 22%,transparent);min-height:52px}
+.drow:last-child{border-bottom:0}
+.drow .dl{font-size:14px;font-weight:600;min-width:0}
+.drow.today .dl{color:var(--hct,var(--ac))}
+@media (prefers-reduced-motion:no-preference){#shwrap.on #sheet{animation:shin .22s ease-out}@keyframes shin{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}}
 </style></head><body>
 <div class="top"><h1><span id="t_title"></span></h1><div class="when"><div id="today"></div><div id="clock"></div></div></div>
 <div id="view"></div>
 <button id="totop" class="totop" type="button">↑</button>
 <div id="toast"><span id="toastmsg"></span><button id="undo"></button></div>
+<div id="shwrap"><div id="shbg"></div><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <nav class="tabs"><div class="pill"><i class="hl" id="hl"></i><button id="tab_today" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span id="t_today"></span></button><button id="tab_heat" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span id="t_heat"></span></button><button id="tab_set" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span id="t_set"></span></button></div></nav>
 <script>
-const VERSION="v1.7";
+const VERSION="v1.8-draft";
 const S={
 en:{title:"Habits",today:"Today",settings:"Settings",full:"Full",tiny:"Tiny",undo:"Undo",done:"Done",doneFull:"Done: full",doneTiny:"Done: tiny",
 week:"This week",of:"of",review:"Review",days:"days left",reviewToday:"Review today: keep, shrink or swap?",details:"Details",anchor:"Anchor",place:"Time and place",pair:"Pairing",reward:"Reward",obstacle:"If it gets hard",
@@ -118,8 +130,8 @@ const H=[
  reward:{en:"Tick the day off on a calendar, then a drink or snack.",zh:"在日曆上打勾,然後享用飲料或小食。"},
  obstacle:{en:"Not set yet",zh:"尚未設定"}}];
 
-Object.assign(S.en,{back:"Back",next:"Next",skip:"Skip",create:"Create habit",stepOf:"Step",reviewT:"Review",perwk:"per week",leave:"Leave? Your answers will be lost.",allset:"Looks right? Save it, or go back to change an answer."});
-Object.assign(S.zh,{back:"上一步",next:"下一步",skip:"略過",create:"建立習慣",stepOf:"步驟",reviewT:"檢視",perwk:"每週",leave:"要離開嗎?你的答案會消失。",allset:"沒問題就儲存,或返回修改。"});
+Object.assign(S.en,{back:"Back",next:"Next",skip:"Skip",create:"Create habit",stepOf:"Step",reviewT:"Review",perwk:"per week",leave:"Leave? Your answers will be lost.",allset:"Looks right? Save it, or go back to change an answer.",editDays:"Edit last 7 days",past7:"Today and the 7 days before it. Tap Tiny or Full to add or remove a tick.",closeS:"Close"});
+Object.assign(S.zh,{back:"上一步",next:"下一步",skip:"略過",create:"建立習慣",stepOf:"步驟",reviewT:"檢視",perwk:"每週",leave:"要離開嗎?你的答案會消失。",allset:"沒問題就儲存,或返回修改。",editDays:"編輯最近 7 天",past7:"今天和之前 7 天。點迷你版或完整版來補記或取消。",closeS:"關閉"});
 const STEPS=[
 {k:"area",ty:"area",q:{en:"Which area is this habit for?",zh:"這個習慣屬於哪個領域?"},g:{en:"Pick the part of life it helps most.",zh:"選它最有幫助的生活範疇。"},ph:{en:"",zh:""}},
 {k:"id_",ty:"text",req:1,q:{en:"Identity: I'm someone who…",zh:"身份:我是…的人"},g:{en:"Think about who you're becoming, not just what you'll do. Example: …moves daily, not just on gym days.",zh:"想想你正在成為怎樣的人,而不只是要做什麼。例如:…每天都會動起來,不只在健身日。"},ph:{en:"I'm someone who…",zh:"我是…的人"}},
@@ -234,6 +246,29 @@ function hide(){document.getElementById("toast").style.display="none"}
 function mark(id,v){const day=iso(today());const L=st.logs[id]=st.logs[id]||{};const prev=L[day];
  if(prev===v){delete L[day];save();render();toast(t("removed"),()=>{L[day]=prev;save();render()})}
  else{L[day]=v;save();render();toast(t("logged"),()=>{if(prev)L[day]=prev;else delete L[day];save();render()})}}
+let histId=null;
+function openHist(id){histId=id;renderHist();const x=document.getElementById("shx");if(x)x.focus()}
+function hideSheet(){histId=null;document.getElementById("shwrap").classList.remove("on")}
+function renderHist(){const w=document.getElementById("shwrap");if(!histId){w.classList.remove("on");return}
+ const h=st.habits.find(q=>q.id===histId);if(!h){hideSheet();return}
+ const L=st.logs[h.id]||{},n=today(),l=st.lang,td=iso(n);let rows="";
+ for(let i=0;i<8;i++){const d=new Date(n);d.setDate(n.getDate()-i);const k=iso(d),cur=L[k];
+  const lab=d.toLocaleDateString(l==="zh"?"zh-HK":"en-GB",{weekday:"short",day:"numeric",month:"short"});
+  rows+=`<div class="drow${k===td?" today":""}"><div class="dl">${esc(lab)}${k===td?` <span class="tag">${t("today")}</span>`:""}</div><div class="mini"><button data-dd="${k}" data-v="tiny" class="${cur==="tiny"?"pri done":""}">${cur==="tiny"?"✓ ":""}${t("tiny")}</button><button data-dd="${k}" data-v="full" class="${cur==="full"?"pri done":""}">${cur==="full"?"✓ ":""}${t("full")}</button></div></div>`}
+ const hc=hcol(h),ct=st.light?lightOf(hc):hc;
+ const sh=document.getElementById("sheet");
+ sh.innerHTML=`<div class="shhd"><div><div class="area" style="color:${ct}">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div></div><button id="shx" aria-label="${t("closeS")}">✕</button></div><div class="sub" style="margin:6px 0 4px">${t("past7")}</div>${rows}`;
+ sh.style.setProperty("--hct",ct);
+ w.classList.add("on");
+ document.getElementById("shx").onclick=hideSheet;
+ document.getElementById("shbg").onclick=hideSheet;
+ document.querySelectorAll("#sheet button[data-dd]").forEach(b=>b.onclick=()=>markDay(histId,b.dataset.dd,b.dataset.v))}
+function markDay(id,day,v){const n=today(),lo=new Date(n);lo.setDate(n.getDate()-7);
+ if(day<iso(lo)||day>iso(n))return;
+ const L=st.logs[id]=st.logs[id]||{},prev=L[day];
+ if(prev===v){delete L[day];save();render();toast(t("removed"),()=>{L[day]=prev;save();render()})}
+ else{L[day]=v;save();render();toast(t("logged"),()=>{if(prev)L[day]=prev;else delete L[day];save();render()})}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&histId)hideSheet()});
 function sentence(h){const f=s=>`<span class="fill">${esc(s)}</span>`,zh=st.lang==="zh";
  if(!g(h.act))return esc(g(h.card));
  let o=t("pre")+(g(h.when)?f(g(h.when)):"")+t("mid")+f(g(h.act))+(zh?"。":".");
@@ -298,7 +333,7 @@ function render(){
   out=st.habits.map(h=>{const L=st.logs[h.id]||{};let cells="",tot=0;
    for(let i=0;i<W*7;i++){const d=new Date(st0);d.setDate(st0.getDate()+i);const k=iso(d),fut=k>td,v=L[k];if(v)tot++;
     cells+=`<i class="cell ${fut?"fut":(v||"")}${k===td?" tdy":""}" title="${k}"></i>`}
-   return swr(h.id,`<div class="card hc" style="--hd:${hcol(h)};--hcl:${lightOf(hcol(h))}"><div class="hd"><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div></div><div class="sub" style="text-align:right">${t("streak")}: ${streak(L)}<br>${t("total")}: ${tot}</div></div>
+   return swr(h.id,`<div class="card hc" style="--hd:${hcol(h)};--hcl:${lightOf(hcol(h))}"><div class="hd"><div class="t"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div></div><div class="sub hist" style="text-align:right" data-hist="${h.id}" role="button" tabindex="0" aria-label="${t("editDays")}">${t("streak")}: ${streak(L)}<br>${t("total")}: ${tot} <span class="pen">✎</span></div></div>
    <div class="heat">${cells}</div><div class="foot"><div class="legend"><span><i class="cell"></i> –</span><span><i class="cell tiny"></i> ${t("tiny")}</span><span><i class="cell full"></i> ${t("full")}</span><span class="sub">${t("last").replace("{n}",W)}</span></div>${mbtn(h,L[td])}</div></div>`)}).join("");
  }else{
   out=st.habits.map(h=>{const fo=st.fold&&st.fold[h.id],L=st.logs[h.id]||{},cur=L[td],n=wk.filter(d=>L[d]).length,dr=h.review?daysTo(h.review):null;
@@ -307,8 +342,8 @@ function render(){
   const dots=wk.map((d,i)=>`<span class="dot ${L[d]||""}${d===td?" tdy":""}">${dl[i]}</span>`).join("");
   const col=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i),hc=hcol(h);
   const mb=mbtn(h,cur);
-  const st2=`<div class="stats"><div class="dots">${dots}</div><div class="sub">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>`;
-  if(col)return swr(h.id,`<div class="card hc cp" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><div class="t" data-t="${h.id}" role="button" tabindex="0" aria-expanded="false" aria-label="${t("expand")}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div><div class="cr"><div><div class="dots">${dots}</div><div class="sub" style="margin-top:4px">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)}</div></div>${mb}</div></div>`);
+  const st2=`<div class="stats"><div class="hist" data-hist="${h.id}" role="button" tabindex="0" aria-label="${t("editDays")}"><div class="dots">${dots}</div><div class="sub">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)} <span class="pen">✎</span></div></div></div>`;
+  if(col)return swr(h.id,`<div class="card hc cp" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><div class="t" data-t="${h.id}" role="button" tabindex="0" aria-expanded="false" aria-label="${t("expand")}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div><div class="cr"><div class="hist" data-hist="${h.id}" role="button" tabindex="0" aria-label="${t("editDays")}"><div class="dots">${dots}</div><div class="sub" style="margin-top:4px">${n}/${h.target} ${t("perwk")} · ${t("streak")} ${streak(L)} <span class="pen">✎</span></div></div>${mb}</div></div>`);
   return swr(h.id,`<div class="card hc" style="--hd:${hc};--hcl:${lightOf(hc)}"><div class="hd"><div class="t" data-t="${h.id}" role="button" tabindex="0" aria-expanded="true" aria-label="${t("collapse")}"><div class="area">${esc(an(h.area))}</div><div class="name">${esc(g(h.name))}</div>${g(h.id_)?`<div class="id">${esc(g(h.id_))}</div>`:""}</div></div>
   <div class="main">${sentence(h)}</div>
   ${info?`<div class="info">${info}</div>`:""}
@@ -320,10 +355,12 @@ function render(){
  v.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st.fold=st.fold&&typeof st.fold==="object"?st.fold:{};const id=b.dataset.t,fo=st.fold[id],c=fo===true||(fo&&typeof fo==="object"&&fo.s&&fo.i);st.fold[id]=!c;save();render()});
  v.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>mark(b.dataset.i,b.dataset.v));
  v.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>{editId=b.dataset.e;tab="form";render()});
- bindSwipe(v);v.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>delHabit(b.dataset.d,false));}
-document.getElementById("tab_today").onclick=()=>{tab="today";render()};
-document.getElementById("tab_heat").onclick=()=>{tab="heat";render()};
-document.getElementById("tab_set").onclick=()=>{tab="set";render()};
+ bindSwipe(v);v.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>delHabit(b.dataset.d,false));
+ v.querySelectorAll("[data-hist]").forEach(b=>{b.onclick=()=>openHist(b.dataset.hist);b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openHist(b.dataset.hist)}})});
+ renderHist();}
+document.getElementById("tab_today").onclick=()=>{hideSheet();tab="today";render()};
+document.getElementById("tab_heat").onclick=()=>{hideSheet();tab="heat";render()};
+document.getElementById("tab_set").onclick=()=>{hideSheet();tab="set";render()};
 let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==="heat")render()},200)});
 function tick(){const n=new Date(),h=document.getElementById("today");if(h)h.textContent=n.toLocaleDateString(st.lang==="zh"?"zh-HK":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const e=document.getElementById("clock");if(e)e.textContent=n.toLocaleTimeString(st.lang==="zh"?"zh-HK":"en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true})}
 tick();setInterval(tick,1000);
